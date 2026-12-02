@@ -17,7 +17,7 @@ export interface FeaturedProject {
   subcopy: string;
   stack: string[];
   accentBg: string;
-  visualKind: "nirogi" | "swastik" | "upradio" | "planora" | "ecsoc";
+  visualKind: "nirogi" | "swastik" | "upradio" | "planora" | "ecsoc" | "sarvottam";
   coverImage: string;
   repoUrl: string;
   liveUrl?: string;
@@ -100,6 +100,25 @@ export const HERO_EXPERIENCES = [
 ];
 
 export const FEATURED_WORK: FeaturedProject[] = [
+  {
+    id: "sarvottam-restaurant",
+    title: "Sarvottam Restaurant",
+    meta: "Restaurant · Pure Veg · Surat",
+    org: "Sarvottam Restaurant",
+    headlineLead: "Pure veg Punjabi & Chinese family dining",
+    headlineItalic: "in Godadara, Surat",
+    headlineTail: "with live menu, gallery & table booking",
+    subcopy:
+      "Restaurant website for The Sarvottam Restaurant featuring a 163-dish menu card, Fix Lunch thali service, guest reviews, gallery, and online table booking for Godadara, Surat.",
+    stack: ["Next.js", "Tailwind CSS", "Vercel", "SEO", "Responsive"],
+    accentBg: "#1a1918",
+    visualKind: "sarvottam",
+    coverImage: "/images/work-sarvottam.jpg",
+    repoUrl: "https://github.com/shahkhushi0307/Sarvottam_Restaurant",
+    liveUrl: "https://sarvottam-restaurant-five.vercel.app/",
+    href: "https://sarvottam-restaurant-five.vercel.app/",
+    hrefLabel: "Visit live site",
+  },
   {
     id: "nirogi-g-one",
     title: "Nirogi G-One AI",
@@ -198,6 +217,13 @@ export const FEATURED_WORK: FeaturedProject[] = [
 ];
 
 export const MORE_WORK: MoreWorkItem[] = [
+  {
+    title: "Sumit Tiwari — Portfolio Home",
+    meta: "Personal Portfolio · Next.js · GSAP",
+    repoUrl: "https://github.com/sumittiwari1302",
+    liveUrl: "https://sumittiwari1302.vercel.app",
+    href: "/",
+  },
   {
     title: "DevTrack — AI Developer Roadmap SaaS",
     meta: "AI Career Roadmap · dev-track.app",
