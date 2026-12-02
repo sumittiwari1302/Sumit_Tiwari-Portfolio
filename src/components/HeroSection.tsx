@@ -1,6 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   HERO_EXPERIENCES,
   HERO_POLAROIDS,
@@ -9,6 +16,465 @@ import {
 } from "@/data/portfolio";
 import { soundEngine } from "@/lib/sound";
 import { DownloadIcon } from "./GeometricIcons";
+
+const CAT_BODY_PATH =
+  "M262 120C300 106 400 104 440 122C476 150 482 228 456 286C478 305 496 345 497 405C500 525 455 628 330 633C205 637 143 560 146 425C149 300 205 175 262 120Z";
+
+function CalicoCatSprite() {
+  const clipId = `${useId().replace(/:/g, "")}-cat`;
+
+  return (
+    <svg
+      className="cat-sprite"
+      viewBox="140 60 480 600"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <clipPath id={clipId}>
+          <path d={CAT_BODY_PATH} />
+        </clipPath>
+      </defs>
+
+      <g className="cat-tail" style={{ "--o": "320px 632px" } as React.CSSProperties}>
+        <path
+          className="cat-line"
+          d="M312 634C420 668 525 612 560 522C592 444 602 392 572 382C542 372 528 420 528 472C528 522 516 560 476 588"
+        />
+      </g>
+
+      <g className="cat-breath" style={{ "--o": "320px 633px" } as React.CSSProperties}>
+        <g
+          className="cat-ear cat-ear--left"
+          style={{ "--o": "290px 118px" } as React.CSSProperties}
+        >
+          <path d="M248 138L286 64L330 116Z" fill="var(--cat-fur)" />
+          <path className="cat-line" d="M275 113L288 82L303 108" />
+        </g>
+
+        <g
+          className="cat-ear cat-ear--right"
+          style={{ "--o": "446px 128px" } as React.CSSProperties}
+        >
+          <path d="M410 116L458 82L478 158Z" fill="var(--cat-fur)" />
+          <path className="cat-line" d="M442 128L456 101L465 135" />
+        </g>
+
+        <path d={CAT_BODY_PATH} fill="var(--cat-fur)" />
+
+        <g clipPath={`url(#${clipId})`} fill="var(--cat-patch)">
+          <ellipse cx="418" cy="192" rx="44" ry="54" />
+          <ellipse cx="248" cy="452" rx="68" ry="92" />
+          <ellipse cx="318" cy="464" rx="58" ry="70" />
+        </g>
+
+        <path
+          className="cat-line"
+          d="M236 246C262 284 306 306 366 304"
+        />
+        <path
+          className="cat-line"
+          d="M163 370C156 420 162 470 180 512"
+        />
+
+        <g className="cat-face">
+          <g className="cat-eyes" style={{ "--o": "366px 173px" } as React.CSSProperties}>
+            <ellipse cx="342" cy="174" rx="6.5" ry="9.5" fill="var(--color-ink)" />
+            <ellipse cx="391" cy="172" rx="6.5" ry="9.5" fill="var(--color-ink)" />
+          </g>
+          <path d="M359 189L377 187L368 199Z" fill="var(--color-ink)" />
+          <path className="cat-line" d="M356 247Q368 259 381 248" />
+          <g className="cat-whiskers">
+            <path className="cat-line" d="M330 204L250 184" />
+            <path className="cat-line" d="M330 212L248 210" />
+            <path className="cat-line" d="M332 221L251 230" />
+            <path className="cat-line" d="M432 209L518 204" />
+            <path className="cat-line" d="M432 217L516 222" />
+            <path className="cat-line" d="M430 225L510 246" />
+          </g>
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+type CatSeatId = "t" | "u";
+
+interface CatSeatMetrics {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  scale: number;
+  speechX: number;
+  speechY: number;
+  bottom: number;
+}
+
+interface WordmarkMetrics {
+  t: CatSeatMetrics;
+  u: CatSeatMetrics;
+  shelf: number;
+  fontSize: number;
+}
+
+const CAT_INIT_LINES = [
+  "meow",
+  "mrrp?",
+  "hey, that tickles",
+  "you again?",
+  "ok, you can stay",
+  "psst. the work's down there",
+];
+
+const CAT_RANDOM_LINES = [
+  "meow",
+  "prrr",
+  "boop",
+  "the u is comfier",
+  "i live on the t btw",
+  "catch me if you can",
+  "no thoughts, just vibes",
+];
+
+function measureWordmarkSeats(
+  textEl: HTMLSpanElement,
+  layerEl: HTMLSpanElement
+): WordmarkMetrics | null {
+  const textNode = textEl.firstChild;
+  if (!textNode || textNode.nodeType !== Node.TEXT_NODE) return null;
+
+  const content = textNode.textContent ?? "";
+  const uIdx = content.indexOf("u");
+  const tIdx = content.lastIndexOf("t");
+  if (uIdx < 0 || tIdx < 0) return null;
+
+  const layerRect = layerEl.getBoundingClientRect();
+  const wordRect = textEl.getBoundingClientRect();
+  if (wordRect.width < 10 || wordRect.height < 10) return null;
+
+  const getCharRect = (idx: number) => {
+    const range = document.createRange();
+    range.setStart(textNode, idx);
+    range.setEnd(textNode, idx + 1);
+    return range.getBoundingClientRect();
+  };
+
+  const tRect = getCharRect(tIdx);
+  const uRect = getCharRect(uIdx);
+  const computedFont = parseFloat(window.getComputedStyle(textEl).fontSize || "180");
+
+  // SVG proportions matching samay.js: viewBox 480x600
+  const baseH = wordRect.height * 0.56;
+  const baseW = baseH * (480 / 600);
+
+  const makeSeat = (
+    charRect: DOMRect,
+    bottomY: number,
+    scale: number,
+    xBias: number
+  ): CatSeatMetrics => {
+    const w = baseW;
+    const h = baseH;
+    const centerX = charRect.left - layerRect.left + charRect.width * xBias;
+    const left = centerX - w * 0.43 * scale;
+    const top = bottomY - h * scale * 0.94;
+    return {
+      left,
+      top,
+      width: w,
+      height: h,
+      scale,
+      speechX: centerX,
+      speechY: Math.max(-28, top + h * scale * 0.08),
+      bottom: bottomY,
+    };
+  };
+
+  const tBottom = wordRect.top - layerRect.top + wordRect.height * 0.08;
+  const uBottom = wordRect.top - layerRect.top + wordRect.height * 0.28;
+
+  return {
+    t: makeSeat(tRect, tBottom, 1, 0.58),
+    u: makeSeat(uRect, uBottom, 0.86, 0.5),
+    shelf: wordRect.top - layerRect.top + wordRect.height * 0.04,
+    fontSize: computedFont,
+  };
+}
+
+function formatSeatTransform(seat: CatSeatMetrics) {
+  return `translate3d(${seat.left.toFixed(1)}px, ${seat.top.toFixed(1)}px, 0) scale(${seat.scale})`;
+}
+
+function WordmarkCatLayer({
+  textRef,
+}: {
+  textRef: React.RefObject<HTMLSpanElement | null>;
+}) {
+  const layerRef = useRef<HTMLSpanElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const arcRef = useRef<HTMLSpanElement>(null);
+
+  const [metrics, setMetrics] = useState<WordmarkMetrics | null>(null);
+  const [seat, setSeat] = useState<CatSeatId>("t");
+  const [speech, setSpeech] = useState<{ n: number; text: string; x: number; y: number } | null>(
+    null
+  );
+
+  const seatRef = useRef<CatSeatId>("t");
+  const metricsRef = useRef<WordmarkMetrics | null>(null);
+  const isHoppingRef = useRef(false);
+  const isWigglingRef = useRef(false);
+  const hasInteractedRef = useRef(false);
+  const lineCountRef = useRef(0);
+  const lastRandomRef = useRef("");
+  const lastHopAtRef = useRef(0);
+  const cooldownUntilRef = useRef(0);
+  const returnTimerRef = useRef<number | null>(null);
+
+  useLayoutEffect(() => {
+    const textEl = textRef.current;
+    const layerEl = layerRef.current;
+    if (!textEl || !layerEl) return;
+
+    let raf = 0;
+    const update = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const next = measureWordmarkSeats(textEl, layerEl);
+        if (next) {
+          metricsRef.current = next;
+          setMetrics(next);
+        }
+      });
+    };
+
+    const observer = new ResizeObserver(update);
+    observer.observe(textEl);
+    observer.observe(layerEl);
+    document.fonts?.ready.then(update);
+    update();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+  }, [textRef]);
+
+  useLayoutEffect(() => {
+    const btn = btnRef.current;
+    if (btn && metrics && !isHoppingRef.current) {
+      btn.style.transform = formatSeatTransform(metrics[seatRef.current]);
+    }
+  }, [metrics]);
+
+  const showSpeech = useCallback((text: string, targetSeat: CatSeatId) => {
+    const m = metricsRef.current;
+    if (!m) return;
+    const target = m[targetSeat];
+    setSpeech((prev) => ({
+      n: (prev?.n ?? 0) + 1,
+      text,
+      x: target.speechX,
+      y: Math.min(target.speechY, m.shelf),
+    }));
+  }, []);
+
+  const pickNextLine = useCallback(() => {
+    const idx = lineCountRef.current++;
+    if (idx < CAT_INIT_LINES.length) return CAT_INIT_LINES[idx];
+    const choices = CAT_RANDOM_LINES.filter((line) => line !== lastRandomRef.current);
+    const chosen = choices[Math.floor(Math.random() * choices.length)] ?? "meow";
+    lastRandomRef.current = chosen;
+    return chosen;
+  }, []);
+
+  const hop = useCallback(
+    (lineText: string, playSound = true) => {
+      const btn = btnRef.current;
+      const arc = arcRef.current;
+      const m = metricsRef.current;
+      if (!btn || !arc || !m || isHoppingRef.current) return;
+
+      const fromId = seatRef.current;
+      const toId: CatSeatId = fromId === "t" ? "u" : "t";
+      const fromSeat = m[fromId];
+      const toSeat = m[toId];
+
+      seatRef.current = toId;
+      setSeat(toId);
+      lastHopAtRef.current = performance.now();
+      const speechMs = 1300 + lineText.length * 55;
+      cooldownUntilRef.current = lastHopAtRef.current + Math.max(1200, speechMs - 400);
+
+      if (returnTimerRef.current !== null) {
+        window.clearTimeout(returnTimerRef.current);
+      }
+
+      if (playSound) {
+        soundEngine.play("meow");
+      }
+      showSpeech(lineText, toId);
+      btn.style.transform = formatSeatTransform(toSeat);
+
+      if (toId === "u") {
+        returnTimerRef.current = window.setTimeout(() => {
+          hop("home sweet t", false);
+        }, 5200);
+      }
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      isHoppingRef.current = true;
+      const avgBottom = (fromSeat.bottom + toSeat.bottom) / 2;
+      const arcHeight = Math.max(
+        toSeat.height * 0.28,
+        avgBottom - (m.shelf - toSeat.height * 0.22)
+      );
+
+      btn.animate(
+        [{ transform: formatSeatTransform(fromSeat) }, { transform: formatSeatTransform(toSeat) }],
+        {
+          duration: 620,
+          easing: "cubic-bezier(0.45, 0, 0.25, 1)",
+        }
+      );
+
+      const arcAnim = arc.animate(
+        [
+          { transform: "translateY(0) scale(1.08, 0.9)", easing: "cubic-bezier(0.2, 0.7, 0.4, 1)" },
+          {
+            transform: `translateY(${(-arcHeight).toFixed(1)}px) scale(0.96, 1.06)`,
+            offset: 0.48,
+            easing: "cubic-bezier(0.6, 0, 0.8, 0.4)",
+          },
+          { transform: "translateY(0) scale(1.1, 0.88)", offset: 0.86 },
+          { transform: "translateY(0) scale(1)" },
+        ],
+        { duration: 620 }
+      );
+      arcAnim.onfinish = arcAnim.oncancel = () => {
+        isHoppingRef.current = false;
+      };
+    },
+    [showSpeech]
+  );
+
+  const wiggleInPlace = useCallback(() => {
+    const arc = arcRef.current;
+    if (!arc || isHoppingRef.current || isWigglingRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    isWigglingRef.current = true;
+    const anim = arc.animate(
+      [
+        { transform: "none" },
+        { transform: "rotate(-6deg) scale(1.05, 0.94)", offset: 0.25 },
+        { transform: "rotate(5deg)", offset: 0.55 },
+        { transform: "rotate(-2deg)", offset: 0.8 },
+        { transform: "none" },
+      ],
+      { duration: 420, easing: "ease-out" }
+    );
+    anim.onfinish = anim.oncancel = () => {
+      isWigglingRef.current = false;
+    };
+  }, []);
+
+  const triggerInteraction = useCallback(() => {
+    if (isHoppingRef.current) return;
+    hasInteractedRef.current = true;
+    if (performance.now() < cooldownUntilRef.current) {
+      wiggleInPlace();
+    } else {
+      hop(pickNextLine(), true);
+    }
+  }, [hop, pickNextLine, wiggleInPlace]);
+
+  const hasMetrics = metrics !== null;
+
+  // Welcome hop shortly after Hero settles so jumping cat is immediately alive
+  useEffect(() => {
+    if (!hasMetrics) return;
+    const introTimer = window.setTimeout(() => {
+      if (!hasInteractedRef.current && seatRef.current === "t") {
+        hop("psst. hover me", false);
+      }
+    }, 2200);
+
+    return () => window.clearTimeout(introTimer);
+  }, [hasMetrics, hop]);
+
+  useEffect(() => {
+    if (!speech) return;
+    const duration = 1300 + speech.text.length * 55;
+    const timer = window.setTimeout(() => setSpeech(null), duration);
+    return () => window.clearTimeout(timer);
+  }, [speech]);
+
+  useEffect(() => {
+    return () => {
+      if (returnTimerRef.current !== null) {
+        window.clearTimeout(returnTimerRef.current);
+      }
+    };
+  }, []);
+
+  const initialSeat = metrics?.t;
+
+  return (
+    <span ref={layerRef} className="wordmark-cat-layer">
+      {metrics && initialSeat && (
+        <button
+          ref={btnRef}
+          type="button"
+          data-testid="hero-cat-btn"
+          data-seat={seat}
+          aria-label={
+            seat === "t"
+              ? "Sumit's desk cat perched on the t. Hover or click to make it jump."
+              : "Sumit's desk cat perched on the u. Click to make it jump back."
+          }
+          onPointerEnter={(e) => {
+            if (e.pointerType !== "touch") triggerInteraction();
+          }}
+          onClick={() => {
+            if (performance.now() - lastHopAtRef.current < 720) return;
+            triggerInteraction();
+          }}
+          className="wordmark-cat focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e25531]"
+          style={
+            {
+              width: initialSeat.width,
+              height: initialSeat.height,
+              "--cat-line": `${Math.max(1.2, initialSeat.height / 66).toFixed(2)}px`,
+            } as React.CSSProperties
+          }
+        >
+          <span ref={arcRef} className="wordmark-cat-arc">
+            <CalicoCatSprite />
+          </span>
+        </button>
+      )}
+
+      {metrics && speech && (
+        <span
+          key={speech.n}
+          aria-hidden="true"
+          className="wordmark-cat-says"
+          style={{
+            left: seat === "u" ? Math.max(96, speech.x) : speech.x,
+            top: speech.y,
+            fontSize: Math.max(18, Math.min(26, metrics.fontSize * 0.125)),
+            animationDuration: `${1300 + speech.text.length * 55}ms`,
+          }}
+        >
+          {speech.text}
+        </span>
+      )}
+    </span>
+  );
+}
 
 function PolaroidVisual({ variant }: { variant: PolaroidPhoto["variant"] }) {
   if (variant === "workspace") {
@@ -133,21 +599,10 @@ interface HeroSectionProps {
   onJump: (selector: string) => void;
 }
 
-const CAT_SPEECH_LINES = [
-  "meow",
-  "mrrp?",
-  "hey, that tickles",
-  "home sweet t",
-  "psst. work's down there",
-];
-
 export function HeroSection({ onJump }: HeroSectionProps) {
   const [liftedId, setLiftedId] = useState<string | null>(null);
   const [hoveredPolaroidId, setHoveredPolaroidId] = useState<string | null>(null);
-  const [catHovered, setCatHovered] = useState(false);
-  const [catHiCount, setCatHiCount] = useState(0);
-  const [catJumpKey, setCatJumpKey] = useState(0);
-  const [catBursting, setCatBursting] = useState(false);
+  const wordmarkTextRef = useRef<HTMLSpanElement>(null);
 
   const togglePolaroid = (id: string) => {
     setLiftedId((prev) => {
@@ -156,26 +611,6 @@ export function HeroSection({ onJump }: HeroSectionProps) {
       return next;
     });
   };
-
-  const handleCatHover = () => {
-    setCatHovered(true);
-    setCatBursting(true);
-    setCatJumpKey((k) => k + 1);
-    soundEngine.play("meow");
-  };
-
-  const handleCatClick = () => {
-    soundEngine.play("meow");
-    setCatHiCount((c) => c + 1);
-    setCatBursting(true);
-    setCatJumpKey((k) => k + 1);
-  };
-
-  const catLabel = catHovered
-    ? "home sweet t"
-    : catHiCount > 0
-      ? CAT_SPEECH_LINES[(catHiCount - 1) % CAT_SPEECH_LINES.length]
-      : "psst. hover me";
 
   const polaroidPositions = [
     { top: "12%", left: "0%", rot: -7 },
@@ -188,19 +623,24 @@ export function HeroSection({ onJump }: HeroSectionProps) {
       id="hero"
       className="hero paper-grain relative overflow-hidden bg-[#f1f0eb] text-[#242620] min-h-[100svh] flex flex-col justify-between px-6 sm:px-[5.5%]"
     >
-      {/* Seamless Edge-to-Edge Fine-Art Alpine Panorama Hero Backdrop */}
+      {/* Subtle Horizon Alpine Panorama Hero Backdrop preserving crisp #f1f0eb paper */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 select-none overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] z-0 select-none overflow-hidden"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/hero-mountains.jpg"
           alt=""
-          className="w-full h-full object-cover object-[50%_68%] opacity-75 mix-blend-multiply"
+          className="w-full h-full object-cover object-[50%_74%] opacity-[0.34] mix-blend-multiply"
         />
-        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#f1f0eb] via-[#f1f0eb]/70 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#f1f0eb] via-[#f1f0eb]/75 to-transparent" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, #f1f0eb 0%, rgba(241,240,235,0.72) 28%, rgba(241,240,235,0.12) 68%, rgba(241,240,235,0.78) 92%, #f1f0eb 100%)",
+          }}
+        />
       </div>
 
       {/* Top Navigation matching samaymaurya.com (.hero-nav) */}
@@ -265,14 +705,14 @@ export function HeroSection({ onJump }: HeroSectionProps) {
 
       {/* Main Eyebrow + Hero Stage with Absolute Pinboard (.hero-stage + .hero-pinboard) */}
       <div className="relative z-10 flex-1 flex flex-col justify-center">
-        <div className="pt-8 sm:pt-12 flex items-baseline justify-between gap-6">
+        <div className="pt-8 sm:pt-12 flex items-baseline justify-between gap-6 hero-enter">
           <p className="text-[11px] uppercase tracking-[0.18em] font-medium text-[#242620]">
             AI Systems &amp; Full-Stack Engineer
           </p>
         </div>
 
-        <div className="hero-stage relative min-h-[340px] lg:min-h-[clamp(380px,30vw,500px)] pt-5 pb-6 flex flex-col lg:block justify-between">
-          {/* Left Hero Typography ("hey, I'm" + monumental "sumit.") */}
+        <div className="hero-stage relative min-h-[340px] lg:min-h-[clamp(390px,30vw,510px)] pt-5 pb-6 flex flex-col lg:block justify-between">
+          {/* Left Hero Typography ("hey, I'm" + monumental "sumit." with hopping cat) */}
           <div className="relative z-[3] hero-enter">
             <div
               className="hero-intro-wrap relative inline-block cursor-pointer"
@@ -303,77 +743,15 @@ export function HeroSection({ onJump }: HeroSectionProps) {
             <h1
               className="hero-name relative z-[2] font-semibold text-[#242620] select-none leading-[0.80] flex items-baseline w-max mt-[0.12em] -ml-[0.04em]"
               style={{
-                fontSize: "clamp(96px, 16.2vw, 286px)",
+                fontSize: "clamp(108px, 16vw, 286px)",
                 letterSpacing: "-0.035em",
               }}
             >
-              <span>sumi</span>
               <span className="relative inline-block">
-                <span>t</span>
-                {/* Breathing, Blinking, Ear-Twitching, Jumping Calico Cat perched on top of 't' */}
-                <button
-                  type="button"
-                  onClick={handleCatClick}
-                  onMouseEnter={handleCatHover}
-                  onMouseLeave={() => setCatHovered(false)}
-                  data-testid="hero-cat-btn"
-                  aria-label="Sumit's little desk cat, sitting on the letter t. Hover or click to make it jump."
-                  className="pointer-events-auto absolute -right-[0.06em] -top-[0.34em] w-[0.42em] h-[0.42em] rounded-full flex items-end justify-center cursor-pointer bg-transparent border-0 p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e25531]"
-                >
-                  <svg
-                    key={catJumpKey}
-                    aria-hidden="true"
-                    viewBox="0 0 64 64"
-                    onAnimationEnd={() => setCatBursting(false)}
-                    className={`w-full h-full ${catBursting || catHovered ? "cat-jumping" : "cat-idle-jump"
-                      }`}
-                    fill="none"
-                  >
-                    <g className="cat-tail">
-                      <path
-                        d="M44 50 C54 50, 56 38, 49 33"
-                        stroke="#df8f63"
-                        strokeWidth="4.5"
-                        strokeLinecap="round"
-                      />
-                    </g>
-                    <g className="cat-breath">
-                      <path
-                        d="M18 54 C18 37, 22 30, 31 30 C40 30, 44 37, 44 54 Z"
-                        fill="#f5e3cf"
-                      />
-                      <path
-                        d="M32 31 C39 32, 43 38, 43 48 C37 46, 33 40, 32 31 Z"
-                        fill="#df8f63"
-                      />
-                      <ellipse cx="25" cy="53" rx="4" ry="2.6" fill="#fffaf3" />
-                      <ellipse cx="37" cy="53" rx="4" ry="2.6" fill="#fffaf3" />
-                      <circle cx="31" cy="23" r="10.5" fill="#f5e3cf" />
-                      <g className="cat-ear">
-                        <polygon points="21,18 22.5,7 28,15" fill="#df8f63" />
-                        <polygon points="41,18 39.5,7 34,15" fill="#242620" />
-                      </g>
-                      <path
-                        d="M22 17 C24 14, 28 13, 31 15 C28 19, 25 20, 22 17 Z"
-                        fill="#df8f63"
-                      />
-                      <g className="cat-eyes">
-                        <circle cx="27" cy="23" r="1.5" fill="#242620" />
-                        <circle cx="35" cy="23" r="1.5" fill="#242620" />
-                      </g>
-                      <polygon points="29.5,25.5 32.5,25.5 31,27.2" fill="#e25531" />
-                      <path
-                        d="M17 24 L23 25 M17 27 L23 27 M39 25 L45 24 M39 27 L45 27"
-                        stroke="#6f7168"
-                        strokeWidth="1"
-                        strokeLinecap="round"
-                      />
-                    </g>
-                  </svg>
-                </button>
-                <span className="pointer-events-none absolute -top-[1.32em] left-[0.06em] -rotate-6 font-handwriting text-base sm:text-xl text-[#b53c1f] whitespace-nowrap font-normal tracking-normal leading-none">
-                  {catLabel}
+                <span ref={wordmarkTextRef} className="inline-block">
+                  sumit
                 </span>
+                <WordmarkCatLayer textRef={wordmarkTextRef} />
               </span>
               <button
                 type="button"
@@ -403,7 +781,7 @@ export function HeroSection({ onJump }: HeroSectionProps) {
           </div>
 
           {/* Right Absolute Overlap Pinboard (.hero-pinboard matching samaymaurya.com) */}
-          <div className="hero-pinboard z-[4] hero-enter hero-enter-delay-1 relative mt-10 lg:mt-0 lg:absolute lg:top-[8%] lg:right-0 w-full max-w-[460px] lg:max-w-none lg:w-[clamp(400px,33vw,560px)] aspect-[1.68] mx-auto lg:mx-0">
+          <div className="hero-pinboard z-[4] hero-enter hero-enter-delay-1 relative mt-10 lg:mt-0 lg:absolute lg:top-[10%] lg:right-0 w-full max-w-[460px] lg:max-w-none lg:w-[clamp(400px,33vw,560px)] aspect-[1.68] mx-auto lg:mx-0">
             {HERO_POLAROIDS.map((photo, index) => {
               const isLifted = liftedId === photo.id;
               const isHovered = hoveredPolaroidId === photo.id;
