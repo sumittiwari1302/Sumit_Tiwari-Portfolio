@@ -513,6 +513,17 @@ function PolaroidVisual({ variant }: { variant: PolaroidPhoto["variant"] }) {
     );
   }
 
+  if (variant === "surat") {
+    return (
+      /* eslint-disable-next-line @next/next/no-img-element */
+      <img
+        src="/images/polaroid-surat.jpg"
+        alt="Historic stone monuments and domes in Surat, Gujarat"
+        className="w-full h-full object-cover contrast-[1.03] saturate-[0.94]"
+      />
+    );
+  }
+
   return (
     /* eslint-disable-next-line @next/next/no-img-element */
     <img
@@ -926,10 +937,10 @@ export function HeroSection({
               );
             })}
 
-            {/* Handwritten "that's me" + curved SVG arrow matching .hero-hand */}
+            {/* Handwritten "that's me" + curved SVG arrow pointing to left portrait Polaroid */}
             <span
               aria-hidden="true"
-              className="pointer-events-none hidden sm:inline-flex items-end gap-1.5 font-handwriting text-[clamp(20px,1.6vw,26px)] text-[var(--color-ink)] leading-none absolute -bottom-[9%] left-[41%] -rotate-4"
+              className="pointer-events-none hidden sm:inline-flex items-end gap-1.5 font-handwriting text-[clamp(20px,1.6vw,26px)] text-[var(--color-ink)] leading-none absolute -bottom-[11%] left-[12%] -rotate-4"
             >
               <svg
                 viewBox="0 0 60 90"
@@ -940,7 +951,7 @@ export function HeroSection({
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <path d="M8 86c22-8 34-26 30-46-2-10-8-20-8-32" />
+                <path d="M52 86c-22-8-34-26-30-46 2-10 8-20 8-32" />
                 <path d="M20 18l10-12 10 12" />
               </svg>
               <span>that&apos;s me</span>

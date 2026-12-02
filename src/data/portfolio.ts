@@ -2,7 +2,7 @@ export interface PolaroidPhoto {
   id: string;
   caption: string;
   rotation: number;
-  variant: "workspace" | "portrait" | "hills";
+  variant: "workspace" | "portrait" | "surat" | "hills";
   tag: string;
 }
 
@@ -72,15 +72,15 @@ export const HERO_POLAROIDS: PolaroidPhoto[] = [
     id: "polaroid-1",
     caption: "usually thinking about an interaction.",
     rotation: -7,
-    variant: "workspace",
-    tag: "Systems · Next.js + PostgreSQL",
+    variant: "portrait",
+    tag: "B.Tech CS & AI · Sumit Tiwari",
   },
   {
     id: "polaroid-2",
-    caption: "roots: pune, india.",
+    caption: "roots: surat, gujarat.",
     rotation: 3,
-    variant: "portrait",
-    tag: "B.Tech CS & AI",
+    variant: "surat",
+    tag: "Surat, Gujarat · Roots",
   },
   {
     id: "polaroid-3",
