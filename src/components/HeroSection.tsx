@@ -186,8 +186,8 @@ function measureWordmarkSeats(
       width: w,
       height: h,
       scale,
-      speechX: Math.max(78, Math.min(layerRect.width - 42, centerX)),
-      speechY: top,
+      speechX: Math.max(108, Math.min(layerRect.width - 42, centerX)),
+      speechY: top + h * scale * 0.06,
       bottom: bottomY,
     };
   };
@@ -839,7 +839,7 @@ export function HeroSection({
             </div>
 
             <h1
-              className="hero-name relative z-[2] font-semibold text-[var(--color-ink)] select-none leading-[0.80] flex items-baseline w-max mt-[0.20em] -ml-[0.04em]"
+              className="hero-name relative z-[2] font-semibold text-[var(--color-ink)] select-none leading-[0.80] flex items-baseline w-max mt-[0.25em] -ml-[0.04em]"
               style={{
                 fontSize: "clamp(120px, 16.5vw, 300px)",
                 letterSpacing: "-0.035em",
