@@ -635,7 +635,7 @@ export function SummitSnippetsSection() {
           {/* Centered Summit Headline + Small Muted Subtitle */}
           <div className="mx-auto max-w-5xl w-full px-6 sm:px-14 relative z-20 text-center">
             <h2
-              className="font-semibold leading-[1.06] tracking-[-0.035em]"
+              className="font-semibold text-[#f1f0eb] leading-[1.06] tracking-[-0.035em]"
               style={{ fontSize: "clamp(34px, 5.6vw, 92px)" }}
             >
               {words.map((word, idx) => {

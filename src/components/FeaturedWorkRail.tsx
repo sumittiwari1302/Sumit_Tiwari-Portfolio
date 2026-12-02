@@ -11,7 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 function WorkCardVisual({ item }: { item: FeaturedProject }) {
   if (item.visualKind === "nirogi") {
     return (
-      <div className="work-card-media relative w-full aspect-[16/9] md:aspect-[1.82] max-h-[60vh] rounded-[14.4px] overflow-hidden bg-gradient-to-br from-[#1d2022] via-[#17191b] to-[#111214] ring-1 ring-white/10 p-6 sm:p-10 flex items-center justify-between gap-6 transition-transform duration-300 group-hover:scale-[1.01]">
+      <div className="work-card-media relative w-full aspect-[16/9] md:aspect-[1.82] max-h-[68vh] rounded-[14.4px] overflow-hidden bg-gradient-to-br from-[#1d2022] via-[#17191b] to-[#111214] ring-1 ring-white/10 p-6 sm:p-10 flex items-center justify-between gap-6 transition-transform duration-300 group-hover:scale-[1.01]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#e25531]/15 blur-3xl"
@@ -77,7 +77,7 @@ function WorkCardVisual({ item }: { item: FeaturedProject }) {
 
   if (item.visualKind === "swastik") {
     return (
-      <div className="work-card-media relative w-full aspect-[16/9] md:aspect-[1.82] max-h-[60vh] rounded-[14.4px] overflow-hidden bg-gradient-to-br from-[#f6f4ec] via-[#efeadd] to-[#e4decb] text-[#242620] ring-1 ring-white/10 p-6 sm:p-10 flex items-center justify-center gap-6 transition-transform duration-300 group-hover:scale-[1.01]">
+      <div className="work-card-media relative w-full aspect-[16/9] md:aspect-[1.82] max-h-[68vh] rounded-[14.4px] overflow-hidden bg-gradient-to-br from-[#f6f4ec] via-[#efeadd] to-[#e4decb] text-[#242620] ring-1 ring-white/10 p-6 sm:p-10 flex items-center justify-center gap-6 transition-transform duration-300 group-hover:scale-[1.01]">
         <div className="w-[54%] h-[88%] rounded-[14px] bg-[#ffffff] border border-[#d3d3c8] shadow-xl p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between border-b border-[#e7e5dd] pb-2.5">
             <span className="text-xs font-semibold">Swastik Cabs Dispatch</span>
@@ -136,7 +136,7 @@ function WorkCardVisual({ item }: { item: FeaturedProject }) {
 
   if (item.visualKind === "ecsoc") {
     return (
-      <div className="work-card-media relative w-full aspect-[16/9] md:aspect-[1.82] max-h-[60vh] rounded-[14.4px] overflow-hidden bg-gradient-to-br from-[#231f1d] via-[#1a1816] to-[#121110] text-white ring-1 ring-white/10 p-6 sm:p-10 flex flex-col justify-between transition-transform duration-300 group-hover:scale-[1.01]">
+      <div className="work-card-media relative w-full aspect-[16/9] md:aspect-[1.82] max-h-[68vh] rounded-[14.4px] overflow-hidden bg-gradient-to-br from-[#231f1d] via-[#1a1816] to-[#121110] text-white ring-1 ring-white/10 p-6 sm:p-10 flex flex-col justify-between transition-transform duration-300 group-hover:scale-[1.01]">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <span className="text-[10px] uppercase tracking-[0.2em] text-[#e25531] font-semibold">
@@ -180,7 +180,7 @@ function WorkCardVisual({ item }: { item: FeaturedProject }) {
   }
 
   return (
-    <div className="work-card-media relative w-full aspect-[16/9] md:aspect-[1.82] max-h-[60vh] rounded-[14.4px] overflow-hidden bg-gradient-to-br from-[#f2f1eb] via-[#eae7dc] to-[#dfdace] text-[#242620] ring-1 ring-white/10 p-6 sm:p-10 flex items-center justify-between gap-6 transition-transform duration-300 group-hover:scale-[1.01]">
+    <div className="work-card-media relative w-full aspect-[16/9] md:aspect-[1.82] max-h-[68vh] rounded-[14.4px] overflow-hidden bg-gradient-to-br from-[#f2f1eb] via-[#eae7dc] to-[#dfdace] text-[#242620] ring-1 ring-white/10 p-6 sm:p-10 flex items-center justify-between gap-6 transition-transform duration-300 group-hover:scale-[1.01]">
       <div className="w-[54%] h-[88%] rounded-[14px] bg-[#ffffff] border border-[#d3d3c8] shadow-xl p-5 flex flex-col justify-between">
         <div className="flex items-center justify-between border-b border-[#e7e5dd] pb-2">
           <div className="flex items-center gap-1.5">
