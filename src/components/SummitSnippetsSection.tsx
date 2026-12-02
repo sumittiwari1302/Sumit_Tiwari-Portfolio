@@ -368,6 +368,10 @@ const SUMMIT_TITLE = "the work between the case studies.";
 export function SummitSnippetsSection() {
   const stageRef = useRef<HTMLDivElement>(null);
   const mountainWrapRef = useRef<HTMLDivElement>(null);
+  const farRidgeRef = useRef<HTMLDivElement>(null);
+  const daylightRef = useRef<HTMLDivElement>(null);
+  const firstLightRef = useRef<HTMLDivElement>(null);
+  const snippetsGridRef = useRef<HTMLDivElement>(null);
   const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const subRef = useRef<HTMLParagraphElement>(null);
   const pinsRef = useRef<HTMLDivElement>(null);
@@ -395,39 +399,56 @@ export function SummitSnippetsSection() {
     ).matches;
 
     const applyStage = (stageProgress: number) => {
-      const daylight = Math.max(0, Math.min(1, stageProgress * 1.45));
+      // Exact .summit-arrival timing from samay.css: night void (#141212) -> rise -> firstlight -> daylight (#f1f0eb)
+      const rise = Math.max(0, Math.min(1, (stageProgress - 0.16) / 0.56));
+      const daylight = Math.max(0, Math.min(1, (stageProgress - 0.62) / 0.24));
+      const farProgress = Math.max(0, Math.min(1, rise / 0.76));
+      const nearProgress = Math.max(0, Math.min(1, (rise - 0.14) / 0.86));
+
       const bgR = Math.round(20 + (241 - 20) * daylight);
       const bgG = Math.round(18 + (240 - 18) * daylight);
       const bgB = Math.round(18 + (235 - 18) * daylight);
-      const crest = Math.max(0, Math.min(1, stageProgress * 1.15));
 
       el.style.setProperty("--stage", stageProgress.toFixed(4));
-      el.style.setProperty("--crest", crest.toFixed(3));
       el.style.backgroundColor = `rgb(${bgR}, ${bgG}, ${bgB})`;
 
+      if (daylightRef.current) {
+        daylightRef.current.style.opacity = daylight.toFixed(3);
+      }
+      if (firstLightRef.current) {
+        const glowOp = daylight * (1 - daylight) * 4;
+        firstLightRef.current.style.opacity = glowOp.toFixed(3);
+      }
+      if (farRidgeRef.current) {
+        const farShiftY = (1 - farProgress) * 14;
+        farRidgeRef.current.style.transform = `translateY(${farShiftY.toFixed(2)}%)`;
+        farRidgeRef.current.style.opacity = Math.min(1, rise / 0.22).toFixed(3);
+      }
       if (mountainWrapRef.current) {
-        mountainWrapRef.current.style.transform = `translateY(${((1 - crest) * 64).toFixed(1)}px) scale(${(1.03 - crest * 0.03).toFixed(4)})`;
+        const nearShiftY = (1 - nearProgress) * 20;
+        mountainWrapRef.current.style.transform = `translateY(${nearShiftY.toFixed(2)}%) scale(${(1.04 - nearProgress * 0.04).toFixed(4)})`;
+        mountainWrapRef.current.style.opacity = Math.min(1, rise / 0.18).toFixed(3);
       }
       if (pinsRef.current) {
-        const pinsOp = Math.max(0, Math.min(1, (stageProgress - 0.35) / 0.28));
+        const pinsOp = Math.max(0, Math.min(1, (stageProgress - 0.52) / 0.22));
         pinsRef.current.style.opacity = pinsOp.toFixed(3);
       }
       if (subRef.current) {
-        const subOp = Math.max(0, Math.min(1, (stageProgress - 0.14) / 0.25));
+        const subOp = Math.max(0, Math.min(1, (stageProgress - 0.24) / 0.24));
         subRef.current.style.opacity = subOp.toFixed(3);
         subRef.current.style.color =
-          daylight > 0.45 ? "#6f7168" : "rgba(255,255,255,0.65)";
+          daylight > 0.45 ? "#6f7168" : "rgba(255,255,255,0.68)";
       }
 
       const textProgress = Math.max(
         0,
-        Math.min(1, (stageProgress - 0.02) / 0.5),
+        Math.min(1, (stageProgress - 0.02) / 0.44),
       );
       wordRefs.current.forEach((span, idx) => {
         if (!span) return;
         const start = (idx / Math.max(1, wordRefs.current.length)) * 0.65;
         const local = Math.max(0, Math.min(1, (textProgress - start) / 0.35));
-        const opacity = 0.16 + local * 0.84;
+        const opacity = 0.2 + local * 0.8;
         const blur = (1 - local) * 5;
         const translateY = (1 - local) * 0.15;
 
@@ -440,7 +461,7 @@ export function SummitSnippetsSection() {
             : "none";
 
         if (span.dataset.italic !== "true") {
-          span.style.color = daylight > 0.45 ? "#242620" : "#ffffff";
+          span.style.color = daylight > 0.45 ? "#242620" : "#f1f0eb";
         }
       });
     };
@@ -559,7 +580,7 @@ export function SummitSnippetsSection() {
       aria-label="Summit arrival and UI snippets"
       className="summit paper-grain bg-[#f1f0eb] text-[#242620]"
     >
-      {/* Centered Sticky Mountain Summit Arrival Stage with Pointer Spotlight & Daylight Veil */}
+      {/* Centered Sticky Mountain Summit Arrival Stage with Pointer Spotlight, Firstlight Glow & Dual Parallax Ridges */}
       <div
         ref={stageRef}
         onPointerMove={(e) => {
@@ -575,10 +596,32 @@ export function SummitSnippetsSection() {
         }}
         onPointerLeave={() => stageRef.current?.style.setProperty("--lit", "0")}
         style={{ backgroundColor: "#141212" }}
-        className="summit-arrival-stage relative h-[180vh]"
+        className="summit-arrival-stage relative h-[260svh]"
       >
         <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between pt-20 sm:pt-24">
-          {/* Interactive Pointer Spotlight & Daylight Sky Gradient matching samaymaurya.com */}
+          {/* Daylight Sky Gradient Veil + Sunrise Firstlight Glow */}
+          <div
+            ref={daylightRef}
+            aria-hidden="true"
+            style={{
+              opacity: 0,
+              background:
+                "linear-gradient(180deg, #e9e7de 0%, #f1f0eb 48%, #f5f3ea 84%, #f1f0eb 100%)",
+            }}
+            className="pointer-events-none absolute inset-0 z-0"
+          />
+          <div
+            ref={firstLightRef}
+            aria-hidden="true"
+            style={{
+              opacity: 0,
+              background:
+                "radial-gradient(130% 62% at 50% 100%, rgba(226,85,49,0.22), rgba(226,85,49,0) 62%), radial-gradient(90% 46% at 46% 96%, rgba(217,138,74,0.2), rgba(217,138,74,0) 70%)",
+            }}
+            className="pointer-events-none absolute inset-0 z-0"
+          />
+
+          {/* Interactive Pointer Spotlight matching samaymaurya.com */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 transition-opacity duration-500 z-10"
@@ -588,9 +631,13 @@ export function SummitSnippetsSection() {
               opacity: "var(--lit, 0)",
             }}
           />
+
           {/* Centered Summit Headline + Small Muted Subtitle */}
-          <div className="mx-auto max-w-4xl w-full px-6 sm:px-14 relative z-20 text-center">
-            <h2 className="font-semibold text-4xl sm:text-6xl lg:text-[74px] leading-[1.06] tracking-[-0.03em]">
+          <div className="mx-auto max-w-5xl w-full px-6 sm:px-14 relative z-20 text-center">
+            <h2
+              className="font-semibold leading-[1.06] tracking-[-0.035em]"
+              style={{ fontSize: "clamp(34px, 5.6vw, 92px)" }}
+            >
               {words.map((word, idx) => {
                 const clean = word.replace(/[.,]/g, "").toLowerCase();
                 const isItalic = clean === "case" || clean === "studies";
@@ -604,12 +651,12 @@ export function SummitSnippetsSection() {
                       }}
                       data-italic={isItalic ? "true" : "false"}
                       className={`summit-word blur-lift-word ${isItalic
-                        ? "font-serif-editorial italic text-[#e25531]"
+                        ? "font-serif-editorial italic font-normal text-[1.1em] text-[#e25531]"
                         : ""
                         }`}
                       style={{
-                        color: isItalic ? "#e25531" : "#ffffff",
-                        opacity: 0.16,
+                        color: isItalic ? "#e25531" : "#f1f0eb",
+                        opacity: 0.2,
                         filter: "blur(5px)",
                         transform: "translateY(0.15em)",
                       }}
@@ -625,17 +672,35 @@ export function SummitSnippetsSection() {
             <p
               ref={subRef}
               style={{ opacity: 0.25 }}
-              className="mt-4 text-sm sm:text-base tracking-wide transition-colors"
+              className="mt-4 text-sm sm:text-[18px] tracking-wide transition-colors"
             >
               screens, interactions &amp; little experiments.
             </p>
           </div>
 
-          {/* Photorealistic Monochrome Himalayan Peak Rising with Orange Summit Pins */}
-          <div className="relative flex-1 min-h-[260px] w-full pointer-events-none flex items-end justify-center">
+          {/* Dual-Parallax Far Ridge + Monochrome Himalayan Peak with Interactive Summit Category Pins */}
+          <div className="relative flex-1 min-h-[260px] w-full flex items-end justify-center">
+            <div
+              ref={farRidgeRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[58vh] opacity-0 will-change-transform"
+            >
+              <svg
+                viewBox="0 0 1440 380"
+                preserveAspectRatio="none"
+                className="w-full h-full"
+                fill="none"
+              >
+                <path
+                  d="M0 380 L0 265 L145 190 L295 235 L465 118 L620 198 L785 88 L960 192 L1145 130 L1305 215 L1440 165 L1440 380 Z"
+                  fill="rgba(36, 38, 32, 0.28)"
+                />
+              </svg>
+            </div>
+
             <div
               ref={mountainWrapRef}
-              className="relative w-full h-full max-h-[56vh] overflow-hidden will-change-transform"
+              className="pointer-events-none relative w-full h-full max-h-[58vh] overflow-hidden will-change-transform z-10"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -650,33 +715,51 @@ export function SummitSnippetsSection() {
               />
             </div>
 
-            {/* 4 Orange Summit Dots + Vertical Leader Lines matching samaymaurya.com */}
+            {/* 4 Interactive Orange Summit Pin Buttons + Leader Lines */}
             <div
               ref={pinsRef}
               style={{ opacity: 0 }}
-              className="absolute inset-x-0 bottom-10 sm:bottom-14 mx-auto max-w-4xl px-10 grid grid-cols-4 gap-4 text-center z-20"
+              className="absolute inset-x-0 bottom-10 sm:bottom-14 mx-auto max-w-4xl px-6 sm:px-10 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center z-20"
             >
-              {["AI & RAG", "FULL-STACK", "OPEN SOURCE", "SHIPPED BY ME"].map(
-                (label, i) => (
-                  <div key={label} className="flex flex-col items-center gap-1.5">
-                    <span className="ck-pulse w-2.5 h-2.5 rounded-full bg-[#e25531] ring-4 ring-[#e25531]/20" />
-                    <span
-                      className="w-px bg-[#e25531]/70"
-                      style={{ height: `${24 + (i % 2) * 14}px` }}
-                    />
-                    <span className="text-[9.5px] uppercase tracking-[0.18em] font-semibold text-[#242620] bg-[#f1f0eb]/85 px-2 py-0.5 rounded-full">
-                      {label}
-                    </span>
-                  </div>
-                ),
-              )}
+              {(
+                [
+                  { label: "AI SYSTEMS", cat: "AI Systems" as SnippetCategory },
+                  { label: "FULL-STACK", cat: "Full-Stack" as SnippetCategory },
+                  { label: "OPEN SOURCE", cat: "Open Source" as SnippetCategory },
+                  { label: "ALL SNIPPETS", cat: "All" as SnippetCategory },
+                ] as const
+              ).map(({ label, cat }, i) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => {
+                    soundEngine.play("tab");
+                    setSelectedCategory(cat);
+                    setModalIndex(null);
+                    snippetsGridRef.current?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="group flex flex-col items-center gap-1.5 bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e25531] rounded"
+                >
+                  <span className="ck-pulse w-2.5 h-2.5 rounded-full bg-[#e25531] ring-4 ring-[#e25531]/20 group-hover:scale-125 transition-transform" />
+                  <span
+                    className="w-px bg-[#e25531]/70"
+                    style={{ height: `${24 + (i % 2) * 14}px` }}
+                  />
+                  <span className="text-[9.5px] uppercase tracking-[0.18em] font-semibold text-[#242620] bg-[#f1f0eb]/90 px-2.5 py-0.5 rounded-full group-hover:bg-[#242620] group-hover:text-[#f1f0eb] transition-colors">
+                    {label}
+                  </span>
+                </button>
+              ))}
             </div>
           </div>
         </div>
       </div>
 
       {/* 02 / UI SNIPPETS Gallery */}
-      <div className="mx-auto max-w-[1440px] px-6 sm:px-16 lg:px-20 pt-10 pb-20 sm:pb-28">
+      <div
+        ref={snippetsGridRef}
+        className="mx-auto max-w-[1440px] px-6 sm:px-16 lg:px-20 pt-10 pb-20 sm:pb-28"
+      >
         <div className="pt-8 border-t border-[#d3d3c8] flex flex-col gap-6">
           <div>
             <p className="font-serif-editorial text-xs uppercase tracking-[1.7px] text-[#6f7168]">

@@ -11,7 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 function WorkCardVisual({ item }: { item: FeaturedProject }) {
   if (item.visualKind === "nirogi") {
     return (
-      <div className="work-card-media relative w-full aspect-[16/9] md:aspect-[2/1] rounded-[14.4px] overflow-hidden bg-gradient-to-br from-[#1d2022] via-[#17191b] to-[#111214] ring-1 ring-white/10 p-6 sm:p-10 flex items-center justify-between gap-6 transition-transform duration-300 group-hover:scale-[1.01]">
+      <div className="work-card-media relative w-full aspect-[16/9] md:aspect-[1.82] max-h-[60vh] rounded-[14.4px] overflow-hidden bg-gradient-to-br from-[#1d2022] via-[#17191b] to-[#111214] ring-1 ring-white/10 p-6 sm:p-10 flex items-center justify-between gap-6 transition-transform duration-300 group-hover:scale-[1.01]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#e25531]/15 blur-3xl"
@@ -77,7 +77,7 @@ function WorkCardVisual({ item }: { item: FeaturedProject }) {
 
   if (item.visualKind === "swastik") {
     return (
-      <div className="work-card-media relative w-full aspect-[16/9] md:aspect-[2/1] rounded-[14.4px] overflow-hidden bg-gradient-to-br from-[#f6f4ec] via-[#efeadd] to-[#e4decb] text-[#242620] ring-1 ring-white/10 p-6 sm:p-10 flex items-center justify-center gap-6 transition-transform duration-300 group-hover:scale-[1.01]">
+      <div className="work-card-media relative w-full aspect-[16/9] md:aspect-[1.82] max-h-[60vh] rounded-[14.4px] overflow-hidden bg-gradient-to-br from-[#f6f4ec] via-[#efeadd] to-[#e4decb] text-[#242620] ring-1 ring-white/10 p-6 sm:p-10 flex items-center justify-center gap-6 transition-transform duration-300 group-hover:scale-[1.01]">
         <div className="w-[54%] h-[88%] rounded-[14px] bg-[#ffffff] border border-[#d3d3c8] shadow-xl p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between border-b border-[#e7e5dd] pb-2.5">
             <span className="text-xs font-semibold">Swastik Cabs Dispatch</span>
@@ -136,7 +136,7 @@ function WorkCardVisual({ item }: { item: FeaturedProject }) {
 
   if (item.visualKind === "ecsoc") {
     return (
-      <div className="work-card-media relative w-full aspect-[16/9] md:aspect-[2/1] rounded-[14.4px] overflow-hidden bg-gradient-to-br from-[#231f1d] via-[#1a1816] to-[#121110] text-white ring-1 ring-white/10 p-6 sm:p-10 flex flex-col justify-between transition-transform duration-300 group-hover:scale-[1.01]">
+      <div className="work-card-media relative w-full aspect-[16/9] md:aspect-[1.82] max-h-[60vh] rounded-[14.4px] overflow-hidden bg-gradient-to-br from-[#231f1d] via-[#1a1816] to-[#121110] text-white ring-1 ring-white/10 p-6 sm:p-10 flex flex-col justify-between transition-transform duration-300 group-hover:scale-[1.01]">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <span className="text-[10px] uppercase tracking-[0.2em] text-[#e25531] font-semibold">
@@ -180,7 +180,7 @@ function WorkCardVisual({ item }: { item: FeaturedProject }) {
   }
 
   return (
-    <div className="work-card-media relative w-full aspect-[16/9] md:aspect-[2/1] rounded-[14.4px] overflow-hidden bg-gradient-to-br from-[#f2f1eb] via-[#eae7dc] to-[#dfdace] text-[#242620] ring-1 ring-white/10 p-6 sm:p-10 flex items-center justify-between gap-6 transition-transform duration-300 group-hover:scale-[1.01]">
+    <div className="work-card-media relative w-full aspect-[16/9] md:aspect-[1.82] max-h-[60vh] rounded-[14.4px] overflow-hidden bg-gradient-to-br from-[#f2f1eb] via-[#eae7dc] to-[#dfdace] text-[#242620] ring-1 ring-white/10 p-6 sm:p-10 flex items-center justify-between gap-6 transition-transform duration-300 group-hover:scale-[1.01]">
       <div className="w-[54%] h-[88%] rounded-[14px] bg-[#ffffff] border border-[#d3d3c8] shadow-xl p-5 flex flex-col justify-between">
         <div className="flex items-center justify-between border-b border-[#e7e5dd] pb-2">
           <div className="flex items-center gap-1.5">
@@ -336,7 +336,7 @@ export function FeaturedWorkRail({
                 rel="noreferrer"
                 data-testid={`work-card-${item.id}`}
                 aria-label={`${item.title} — open repository or live deployment`}
-                className="group work-card work-card--rail w-full md:w-[min(60vw,860px)] shrink-0 flex flex-col text-inherit no-underline"
+                className="group work-card work-card--rail w-full md:w-[clamp(760px,71vw,1240px)] shrink-0 flex flex-col text-inherit no-underline"
               >
                 <div className="work-card-header rounded-[14.4px] grid grid-cols-[minmax(0,1fr)_auto] justify-between items-start gap-4 px-4 py-3.5 mb-3 transition-colors duration-200 group-hover:bg-[#222]">
                   <div className="flex flex-col gap-2 min-w-0">
@@ -372,9 +372,9 @@ export function FeaturedWorkRail({
 
             <div
               data-testid="work-card-more"
-              className="work-card--rail w-full md:w-[52vw] max-w-[720px] shrink-0 rounded-[14.4px] bg-[#1b1a18] border border-[#2a2a2a] p-6 sm:p-8 flex flex-col justify-between text-white"
+              className="work-card--rail w-full md:w-[clamp(760px,69vw,1040px)] shrink-0 rounded-[7.2px] bg-[#1b1a18] border border-[#2a2a2a] px-6 sm:px-8 py-5 sm:py-6 flex flex-col justify-between text-white"
             >
-              <div className="flex items-center justify-between border-b border-[#2a2a2a] pb-4 mb-2">
+              <div className="flex items-center justify-between border-b border-[#2a2a2a] pb-3.5 mb-1">
                 <h3 className="font-serif-editorial italic text-2xl sm:text-3xl text-white">
                   More work
                 </h3>
@@ -396,14 +396,26 @@ export function FeaturedWorkRail({
                         target="_blank"
                         rel="noreferrer"
                         onMouseEnter={() => setHoveredMoreIdx(rIdx)}
-                        className="py-5 px-2 -mx-2 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors hover:bg-white/[0.04]"
+                        className="py-3.5 px-2.5 -mx-2.5 rounded-[7.2px] flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors hover:bg-white/[0.04]"
                       >
-                        <span
-                          className={`text-base sm:text-lg font-medium text-white transition-transform duration-300 ${
-                            isRowHovered ? "translate-x-2.5 text-[#e25531]" : ""
-                          }`}
-                        >
-                          {row.title}
+                        <span className="inline-flex items-center gap-3.5 min-w-0">
+                          <span
+                            aria-hidden="true"
+                            className={`w-11 h-8 rounded-[5px] border shrink-0 flex items-center justify-center font-mono text-[9.5px] transition-colors ${
+                              isRowHovered
+                                ? "border-[#e25531]/60 bg-[#e25531]/15 text-[#e25531]"
+                                : "border-[#34342f] bg-[#242320] text-white/60"
+                            }`}
+                          >
+                            0{rIdx + 1}
+                          </span>
+                          <span
+                            className={`text-base sm:text-[17px] font-medium text-white truncate transition-transform duration-300 ${
+                              isRowHovered ? "translate-x-2 text-[#e25531]" : ""
+                            }`}
+                          >
+                            {row.title}
+                          </span>
                         </span>
                         <span className="inline-flex items-center gap-2 text-xs text-[rgba(255,255,255,0.55)] shrink-0">
                           <span>{row.meta}</span>

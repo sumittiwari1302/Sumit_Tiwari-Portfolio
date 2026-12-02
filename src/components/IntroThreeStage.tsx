@@ -174,7 +174,7 @@ export function IntroThreeStage({ onSkipToWork }: IntroThreeStageProps) {
     <section
       ref={sectionRef}
       aria-label="Intro to featured work"
-      className="intro relative h-[380svh]"
+      className="intro relative h-[268svh]"
     >
       <div
         ref={bgRef}
@@ -187,7 +187,7 @@ export function IntroThreeStage({ onSkipToWork }: IntroThreeStageProps) {
           style={{ opacity: 1 }}
           className="absolute inset-0 flex items-center justify-center pointer-events-none text-center px-6"
         >
-          <p className="text-5xl sm:text-7xl lg:text-[84px] font-semibold tracking-[-0.03em] text-[#242620] leading-[1.06]">
+          <p className="text-[clamp(52px,8vw,132px)] font-semibold tracking-[-0.035em] text-[#242620] leading-[1.06]">
             {BEAT1_WORDS.map((w, idx) => (
               <React.Fragment key={w.text}>
                 {w.breakBefore && <br />}
@@ -214,7 +214,7 @@ export function IntroThreeStage({ onSkipToWork }: IntroThreeStageProps) {
           style={{ opacity: 0 }}
           className="absolute inset-0 flex items-center justify-center pointer-events-none text-center px-6"
         >
-          <p className="text-5xl sm:text-7xl lg:text-[84px] font-semibold tracking-[-0.03em] text-[#242620] leading-[1.06]">
+          <p className="text-[clamp(52px,8vw,132px)] font-semibold tracking-[-0.035em] text-[#242620] leading-[1.06]">
             {BEAT2_WORDS.map((w, idx) => (
               <React.Fragment key={w.text}>
                 {w.breakBefore && <br />}
@@ -242,7 +242,7 @@ export function IntroThreeStage({ onSkipToWork }: IntroThreeStageProps) {
           style={{ opacity: 0 }}
           className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"
         >
-          <div className="w-full h-[64vh] max-h-[540px] flex items-center justify-center">
+          <div className="w-full h-[68vh] max-h-[580px] flex items-center justify-center">
             <VrHeadsetCanvas
               scrollRef={scrollProgressRef}
               pointerRef={pointerRef}
@@ -252,7 +252,7 @@ export function IntroThreeStage({ onSkipToWork }: IntroThreeStageProps) {
           <p
             ref={lookInsideRef}
             style={{ opacity: 0 }}
-            className="mt-2 text-sm sm:text-base text-[#6f7168] tracking-wide"
+            className="pointer-events-none absolute bottom-[11%] inset-x-0 text-center text-lg sm:text-2xl text-[#6f7168] tracking-wide m-0"
           >
             let&apos;s go look inside.
           </p>

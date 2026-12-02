@@ -269,7 +269,7 @@ export function AboutBrowserSection() {
         {/* Scroll-Pinned Multi-Tab Browser Stage matching samaymaurya.com (.browser-stage) */}
         <div
           ref={stageRef}
-          className="browser-stage relative md:h-[260vh]"
+          className="browser-stage relative md:h-[360vh]"
         >
           <div className="md:sticky md:top-5">
             {/* Authentic Dark Chrome Browser Window (#202124 / #35363a) */}

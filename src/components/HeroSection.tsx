@@ -165,7 +165,7 @@ function measureWordmarkSeats(
   const computedFont = parseFloat(window.getComputedStyle(textEl).fontSize || "180");
 
   // SVG proportions matching samay.js: viewBox 480x600
-  const baseH = wordRect.height * 0.56;
+  const baseH = wordRect.height * 0.44;
   const baseW = baseH * (480 / 600);
 
   const makeSeat = (
@@ -447,7 +447,7 @@ function WordmarkCatLayer({
             {
               width: initialSeat.width,
               height: initialSeat.height,
-              "--cat-line": `${Math.max(1.2, initialSeat.height / 66).toFixed(2)}px`,
+              "--cat-line": `${Math.max(1.1, initialSeat.height / 70).toFixed(2)}px`,
             } as React.CSSProperties
           }
         >
@@ -472,6 +472,10 @@ function WordmarkCatLayer({
           {speech.text}
         </span>
       )}
+
+      <span className="sr-only" role="status" aria-live="polite">
+        {speech ? `The cat says: ${speech.text}` : ""}
+      </span>
     </span>
   );
 }
@@ -646,7 +650,7 @@ export function HeroSection({ onJump }: HeroSectionProps) {
       {/* Top Navigation matching samaymaurya.com (.hero-nav) */}
       <nav
         aria-label="Primary"
-        className="hero-nav relative z-10 border-b border-[#d3d3c8] grid grid-cols-[1fr_auto] md:grid-cols-3 items-center gap-4 py-[22px] text-[15px]"
+        className="hero-nav relative z-10 border-b border-[#d3d3c8] grid grid-cols-[1fr_auto] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 py-[22px] text-[15px]"
       >
         <div className="hidden md:block" />
 
@@ -706,7 +710,7 @@ export function HeroSection({ onJump }: HeroSectionProps) {
       {/* Main Eyebrow + Hero Stage with Absolute Pinboard (.hero-stage + .hero-pinboard) */}
       <div className="relative z-10 flex-1 flex flex-col justify-center">
         <div className="pt-8 sm:pt-12 flex items-baseline justify-between gap-6 hero-enter">
-          <p className="text-[11px] uppercase tracking-[0.18em] font-medium text-[#242620]">
+          <p className="text-[12px] uppercase tracking-[1.7px] font-medium text-[#242620]">
             AI Systems &amp; Full-Stack Engineer
           </p>
         </div>
@@ -719,7 +723,7 @@ export function HeroSection({ onJump }: HeroSectionProps) {
               onMouseEnter={() => soundEngine.play("preview")}
             >
               <p
-                className="font-serif-editorial italic text-[#242620] leading-none m-0"
+                className="font-serif-editorial italic text-[#242620] leading-none tracking-[-0.02em] m-0"
                 style={{ fontSize: "clamp(50px, 5.6vw, 96px)" }}
               >
                 hey, I&apos;m
@@ -743,7 +747,7 @@ export function HeroSection({ onJump }: HeroSectionProps) {
             <h1
               className="hero-name relative z-[2] font-semibold text-[#242620] select-none leading-[0.80] flex items-baseline w-max mt-[0.12em] -ml-[0.04em]"
               style={{
-                fontSize: "clamp(108px, 16vw, 286px)",
+                fontSize: "clamp(120px, 16.5vw, 300px)",
                 letterSpacing: "-0.035em",
               }}
             >

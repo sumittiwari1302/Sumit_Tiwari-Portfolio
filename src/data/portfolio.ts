@@ -172,6 +172,21 @@ export const MORE_WORK: MoreWorkItem[] = [
     href: "https://github.com/sumittiwari1302",
   },
   {
+    title: "Nirogi Clinical PDF & Handover Exporter",
+    meta: "Print Layout · Visit Triage Cards",
+    href: "https://github.com/sumittiwari1302",
+  },
+  {
+    title: "Swastik Cabs Technical SEO & Schema Engine",
+    meta: "Production Structured Data & City Routes",
+    href: "https://swastik-cab.vercel.app",
+  },
+  {
+    title: "ECSoC'26 TypeScript & Next.js PR Suite",
+    meta: "Rank 46 / ~13,000 · 98 Merged PRs",
+    href: "https://github.com/sumittiwari1302",
+  },
+  {
     title: "Automated UI & Performance Verification Harness",
     meta: "Web Vitals & Interactive Test Suite",
     href: "https://github.com/sumittiwari1302",
