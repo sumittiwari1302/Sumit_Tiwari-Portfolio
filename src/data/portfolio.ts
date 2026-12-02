@@ -115,8 +115,9 @@ export const FEATURED_WORK: FeaturedProject[] = [
     visualKind: "nirogi",
     coverImage: "/images/work-nirogi.jpg",
     repoUrl: "https://github.com/sumittiwari1302",
-    href: "https://github.com/sumittiwari1302",
-    hrefLabel: "View GitHub",
+    liveUrl: "https://nirogi-g1-ai.vercel.app/",
+    href: "https://nirogi-g1-ai.vercel.app/",
+    hrefLabel: "Visit live site",
   },
   {
     id: "swastik-cabs",
@@ -171,8 +172,9 @@ export const FEATURED_WORK: FeaturedProject[] = [
     visualKind: "ecsoc",
     coverImage: "/images/work-ecsoc.jpg",
     repoUrl: "https://github.com/sumittiwari1302",
-    href: "https://github.com/sumittiwari1302",
-    hrefLabel: "View GitHub",
+    liveUrl: "https://ecsoc-beta.vercel.app/projects",
+    href: "https://ecsoc-beta.vercel.app/projects",
+    hrefLabel: "Visit live site",
   },
 ];
 
@@ -236,6 +238,8 @@ export const UI_SNIPPETS: UiSnippet[] = [
     description:
       "High-clarity clinical visit card generated from multimodal triage intake and PostgreSQL history.",
     kind: "nirogi-card",
+    liveUrl: "https://nirogi-g1-ai.vercel.app/",
+    repoUrl: "https://github.com/sumittiwari1302",
   },
   {
     id: "snip-urgency",
@@ -245,6 +249,8 @@ export const UI_SNIPPETS: UiSnippet[] = [
     description:
       "Structured JSON classification mapping reported red-flag vitals into clear triage urgency tiers.",
     kind: "urgency-triage",
+    liveUrl: "https://nirogi-g1-ai.vercel.app/",
+    repoUrl: "https://github.com/sumittiwari1302",
   },
   {
     id: "snip-vitals",
@@ -254,6 +260,8 @@ export const UI_SNIPPETS: UiSnippet[] = [
     description:
       "Real-time validation pipeline parsing spoken symptoms, blood pressure readings, and risk flags into Drizzle tables.",
     kind: "vitals-stream",
+    liveUrl: "https://nirogi-g1-ai.vercel.app/",
+    repoUrl: "https://github.com/sumittiwari1302",
   },
   {
     id: "snip-fare",
@@ -263,7 +271,8 @@ export const UI_SNIPPETS: UiSnippet[] = [
     description:
       "Instant city and outstation cab fare calculator powered by Google Places Autocomplete.",
     kind: "swastik-fare",
-    liveUrl: "https://swastik-cab.vercel.app",
+    liveUrl: "https://swastik-cab.vercel.app/",
+    repoUrl: "https://github.com/sumittiwari1302",
   },
   {
     id: "snip-invoice",
@@ -273,7 +282,8 @@ export const UI_SNIPPETS: UiSnippet[] = [
     description:
       "Automated dispatch billing table exporting itemized GST-compliant PDF receipts.",
     kind: "invoice-pdf",
-    liveUrl: "https://swastik-cab.vercel.app",
+    liveUrl: "https://swastik-cab.vercel.app/",
+    repoUrl: "https://github.com/sumittiwari1302",
   },
   {
     id: "snip-ecsoc",
@@ -283,6 +293,7 @@ export const UI_SNIPPETS: UiSnippet[] = [
     description:
       "Contribution activity across 14 repositories maintained over a continuous 35-day open-source sprint.",
     kind: "ecsoc-prs",
+    liveUrl: "https://ecsoc-beta.vercel.app/projects",
     repoUrl: "https://github.com/sumittiwari1302",
   },
   {

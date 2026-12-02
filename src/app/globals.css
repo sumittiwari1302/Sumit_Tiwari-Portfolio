@@ -290,40 +290,46 @@ body {
 
 .wordmark-cat-says {
   position: absolute;
+  z-index: 30;
   font-family: var(--font-hand), cursive;
-  font-weight: 500;
-  line-height: 1;
+  font-weight: 600;
+  line-height: 1.1;
   white-space: nowrap;
   color: var(--color-accent-ink);
+  background: color-mix(in srgb, var(--color-paper) 92%, transparent);
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  padding: 4px 12px;
+  box-shadow: 0 6px 18px rgba(36, 38, 32, 0.12);
   pointer-events: none;
-  transform-origin: 100% 100%;
-  translate: calc(0.9em - 100%) -100%;
-  animation: 1.5s cubic-bezier(0.2, 0.7, 0.3, 1) forwards cat-says;
+  transform-origin: center bottom;
+  translate: -50% calc(-100% - 6px);
+  animation: 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards cat-says;
 }
 
 @keyframes cat-says {
   0% {
     opacity: 0;
-    transform: translateY(0.3em) rotate(-5deg) scale(0.85);
+    transform: translateY(0.35em) rotate(-4deg) scale(0.85);
   }
 
   10% {
     opacity: 1;
-    transform: translateY(-0.12em) rotate(-5deg) scale(1.04);
+    transform: translateY(-0.08em) rotate(-4deg) scale(1.04);
   }
 
   18% {
-    transform: translateY(-0.15em) rotate(-5deg) scale(1);
+    transform: translateY(-0.12em) rotate(-4deg) scale(1);
   }
 
-  74% {
+  82% {
     opacity: 1;
-    transform: translateY(-0.22em) rotate(-5deg) scale(1);
+    transform: translateY(-0.18em) rotate(-3deg) scale(1);
   }
 
   100% {
     opacity: 0;
-    transform: translateY(-0.48em) rotate(-4deg) scale(0.96);
+    transform: translateY(-0.42em) rotate(-2deg) scale(0.95);
   }
 }
 

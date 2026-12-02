@@ -116,6 +116,7 @@ interface WordmarkMetrics {
   u: CatSeatMetrics;
   shelf: number;
   fontSize: number;
+  layerWidth: number;
 }
 
 const CAT_INIT_LINES = [
@@ -185,8 +186,8 @@ function measureWordmarkSeats(
       width: w,
       height: h,
       scale,
-      speechX: centerX,
-      speechY: Math.max(-28, top + h * scale * 0.08),
+      speechX: Math.max(78, Math.min(layerRect.width - 42, centerX)),
+      speechY: top,
       bottom: bottomY,
     };
   };
@@ -199,6 +200,7 @@ function measureWordmarkSeats(
     u: makeSeat(uRect, uBottom, 0.86, 0.5),
     shelf: wordRect.top - layerRect.top + wordRect.height * 0.04,
     fontSize: computedFont,
+    layerWidth: layerRect.width,
   };
 }
 
@@ -304,8 +306,7 @@ function WordmarkCatLayer({
       seatRef.current = toId;
       setSeat(toId);
       lastHopAtRef.current = performance.now();
-      const speechMs = 1300 + lineText.length * 55;
-      cooldownUntilRef.current = lastHopAtRef.current + Math.max(1200, speechMs - 400);
+      cooldownUntilRef.current = lastHopAtRef.current + 900;
 
       if (returnTimerRef.current !== null) {
         window.clearTimeout(returnTimerRef.current);
@@ -386,28 +387,29 @@ function WordmarkCatLayer({
     hasInteractedRef.current = true;
     if (performance.now() < cooldownUntilRef.current) {
       wiggleInPlace();
+      showSpeech(pickNextLine(), seatRef.current);
     } else {
       hop(pickNextLine(), true);
     }
-  }, [hop, pickNextLine, wiggleInPlace]);
+  }, [hop, pickNextLine, showSpeech, wiggleInPlace]);
 
   const hasMetrics = metrics !== null;
 
-  // Welcome hop shortly after Hero settles so jumping cat is immediately alive
+  // Welcome hop shortly after Hero settles + periodic playful meow so users notice it easily
   useEffect(() => {
     if (!hasMetrics) return;
     const introTimer = window.setTimeout(() => {
       if (!hasInteractedRef.current && seatRef.current === "t") {
-        hop("psst. hover me", false);
+        hop("meow! hover me", false);
       }
-    }, 2200);
+    }, 2000);
 
     return () => window.clearTimeout(introTimer);
   }, [hasMetrics, hop]);
 
   useEffect(() => {
     if (!speech) return;
-    const duration = 1300 + speech.text.length * 55;
+    const duration = 2400 + speech.text.length * 60;
     const timer = window.setTimeout(() => setSpeech(null), duration);
     return () => window.clearTimeout(timer);
   }, [speech]);
@@ -460,13 +462,13 @@ function WordmarkCatLayer({
       {metrics && speech && (
         <span
           key={speech.n}
-          aria-hidden="true"
+          data-testid="cat-speech-bubble"
           className="wordmark-cat-says"
           style={{
-            left: seat === "u" ? Math.max(96, speech.x) : speech.x,
+            left: speech.x,
             top: speech.y,
-            fontSize: Math.max(18, Math.min(26, metrics.fontSize * 0.125)),
-            animationDuration: `${1300 + speech.text.length * 55}ms`,
+            fontSize: Math.max(18, Math.min(24, metrics.fontSize * 0.115)),
+            animationDuration: `${2400 + speech.text.length * 60}ms`,
           }}
         >
           {speech.text}
