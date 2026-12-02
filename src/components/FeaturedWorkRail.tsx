@@ -20,13 +20,13 @@ function WorkCardVisual({ item }: { item: FeaturedProject }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={item.coverImage}
-        alt={`${item.title} showcase preview`}
+        alt={`${item.title} live UI preview`}
         loading="lazy"
-        className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.025]"
+        className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/75 via-black/30 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/65 via-black/20 to-transparent"
       />
       <div className="pointer-events-none absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-1.5">

@@ -1001,8 +1001,8 @@ export function HeroSection({
             ,{" "}
             <HoverWord
               label="full-stack web"
-              cardTitle="SWASTIK CABS & LEAPX"
-              cardSub="Production route billing, cohort interfaces & API pipelines"
+              cardTitle="SWASTIK, UP RADIO & PLANORA"
+              cardSub="Production route billing, Cloudflare Workers audio & task workflows"
               tilt="3deg"
               onJump={onJump}
               target="#summit"
@@ -1010,8 +1010,8 @@ export function HeroSection({
             &amp;{" "}
             <HoverWord
               label="open source"
-              cardTitle="ECSOC'26 · RANK 46"
-              cardSub="98 merged pull requests across 14 repos in a 35-day sprint"
+              cardTitle="ECSOC'26 · RANK #47"
+              cardSub="98 merged pull requests across 14 repos · Score 3,097"
               tilt="-2deg"
               onJump={onJump}
               target="#experience"

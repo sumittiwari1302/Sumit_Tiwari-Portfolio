@@ -39,10 +39,10 @@ const CORE_TABS: { id: BrowserTabId; label: string; url: string }[] = [
 ];
 
 const DECO_FAVICON_COLORS: Record<string, string> = {
-  "tab-rag": "#e25531",
   "tab-nirogi": "#3b9f7a",
-  "tab-claude": "#d97757",
   "tab-swastik": "#e8a838",
+  "tab-ecsoc": "#e25531",
+  "tab-planora": "#22c55e",
 };
 
 const GALLERY_IMAGE_PATHS: Record<string, string> = {

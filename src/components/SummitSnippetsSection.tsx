@@ -130,7 +130,7 @@ function SnippetVisual({ kind }: { kind: UiSnippet["kind"] }) {
         </>
       )}
 
-      {kind === "leapx-ui" && (
+      {kind === "planora-ui" && (
         <>
           <text
             x="34"
@@ -140,24 +140,24 @@ function SnippetVisual({ kind }: { kind: UiSnippet["kind"] }) {
             fontFamily="sans-serif"
             fontWeight="700"
           >
-            PW LeapX · Cohort Interface
+            Planora · Daily Tasks Companion
           </text>
           <rect x="34" y="62" width="138" height="110" rx="6" fill="#ffffff" stroke="#d3d3c8" />
           <rect x="46" y="76" width="84" height="8" rx="3" fill="#242620" />
           <rect x="46" y="94" width="110" height="8" rx="3" fill="#242620" fillOpacity="0.2" />
           <rect x="46" y="112" width="96" height="8" rx="3" fill="#242620" fillOpacity="0.15" />
-          <rect x="46" y="140" width="76" height="20" rx="4" fill="#b53c1f" />
+          <rect x="46" y="140" width="76" height="20" rx="4" fill="#16a34a" />
           <text x="58" y="153" fill="#ffffff" fontSize="8.5" fontFamily="sans-serif" fontWeight="600">
-            OPEN LAB
+            + ADD TASK
           </text>
           <rect x="184" y="62" width="142" height="110" rx="6" fill="#1b1a18" />
           <text x="198" y="86" fill="#e25531" fontSize="9.5" fontFamily="monospace">
-            STATE SYNC · 60FPS
+            12 TASKS · 3 DONE
           </text>
           <rect x="198" y="102" width="114" height="10" rx="4" fill="#ffffff" fillOpacity="0.15" />
-          <rect x="198" y="102" width="94" height="10" rx="4" fill="#e25531" />
+          <rect x="198" y="102" width="68" height="10" rx="4" fill="#16a34a" />
           <text x="198" y="148" fill="#ffffff" fontSize="10" fontFamily="sans-serif">
-            INP &lt; 40ms Verified
+            Local Sync Verified
           </text>
         </>
       )}

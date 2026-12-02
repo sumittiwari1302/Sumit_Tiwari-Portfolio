@@ -17,7 +17,7 @@ export interface FeaturedProject {
   subcopy: string;
   stack: string[];
   accentBg: string;
-  visualKind: "nirogi" | "swastik" | "leapx" | "ecsoc";
+  visualKind: "nirogi" | "swastik" | "upradio" | "planora" | "ecsoc";
   coverImage: string;
   repoUrl: string;
   liveUrl?: string;
@@ -48,7 +48,7 @@ export interface UiSnippet {
     | "swastik-fare"
     | "invoice-pdf"
     | "ecsoc-prs"
-    | "leapx-ui"
+    | "planora-ui"
     | "rift-ctf";
   liveUrl?: string;
   repoUrl?: string;
@@ -109,14 +109,14 @@ export const FEATURED_WORK: FeaturedProject[] = [
     headlineItalic: "deterministic clinical urgency",
     headlineTail: "and printable doctor cards",
     subcopy:
-      "Built with Next.js 16, TypeScript, Express, PostgreSQL, Drizzle ORM, and Google Gemini for rapid clinical handover.",
-    stack: ["Next.js 16", "TypeScript", "PostgreSQL", "Drizzle ORM", "Gemini"],
+      "Built with Next.js, TypeScript, Cloudflare Workers, PostgreSQL, Drizzle ORM, and Google Gemini for rapid clinical handover.",
+    stack: ["Next.js", "Cloudflare Workers", "TypeScript", "Drizzle ORM", "Gemini"],
     accentBg: "#1a1918",
     visualKind: "nirogi",
-    coverImage: "/images/work-nirogi.jpg",
-    repoUrl: "https://github.com/sumittiwari1302",
-    liveUrl: "https://nirogi-g1-ai.vercel.app/",
-    href: "https://nirogi-g1-ai.vercel.app/",
+    coverImage: "/images/work-nirogi.png",
+    repoUrl: "https://github.com/shahkhushi0307/Nirogi-G-One",
+    liveUrl: "https://nirogi-g-one-ai.nirogi-ai.workers.dev/",
+    href: "https://nirogi-g-one-ai.nirogi-ai.workers.dev/",
     hrefLabel: "Visit live site",
   },
   {
@@ -132,43 +132,62 @@ export const FEATURED_WORK: FeaturedProject[] = [
     stack: ["Next.js", "Tailwind CSS", "Google Maps API", "SEO", "Billing"],
     accentBg: "#f4f3ee",
     visualKind: "swastik",
-    coverImage: "/images/work-swastik.jpg",
-    repoUrl: "https://github.com/sumittiwari1302",
+    coverImage: "/images/work-swastik.png",
+    repoUrl: "https://github.com/shahkhushi0307/Swastik_cab",
     liveUrl: "https://swastik-cab.vercel.app/",
     href: "https://swastik-cab.vercel.app/",
     hrefLabel: "Visit live site",
   },
   {
-    id: "pw-leapx",
-    title: "PW LeapX Member Dashboard",
-    meta: "Frontend Architecture · Production UI",
-    org: "PW LeapX",
-    headlineLead: "Crafting responsive member workflows and",
-    headlineItalic: "high-throughput UI architecture",
-    headlineTail: "with clean state synchronization",
+    id: "up-radio",
+    title: "UP Radio",
+    meta: "Web Audio · Cloudflare Workers · Streaming",
+    org: "54 Live Stations",
+    headlineLead: "Zero-friction live radio streaming for",
+    headlineItalic: "54 Uttar Pradesh stations",
+    headlineTail: "with real-time console tuner",
     subcopy:
-      "Engineered accessible interactive views, reusable UI primitives, and reliable data-fetching pipelines.",
-    stack: ["React", "TypeScript", "Next.js", "Tailwind CSS", "REST"],
-    accentBg: "#ebe8df",
-    visualKind: "leapx",
-    coverImage: "/images/work-leapx.jpg",
-    repoUrl: "https://github.com/sumittiwari1302/member-dashboard",
-    liveUrl: "https://leapx-pune.github.io/member-dashboard/",
-    href: "https://leapx-pune.github.io/member-dashboard/",
+      "Live radio directory built with React, Cloudflare Workers, Durable Objects, and real-time frequency tuning.",
+    stack: ["React", "Cloudflare Workers", "Durable Objects", "Web Audio", "Tailwind CSS"],
+    accentBg: "#141413",
+    visualKind: "upradio",
+    coverImage: "/images/work-upradio.png",
+    repoUrl: "https://github.com/sumittiwari1302/up_radio",
+    liveUrl: "https://upradio.pages.dev/",
+    href: "https://upradio.pages.dev/",
+    hrefLabel: "Visit live site",
+  },
+  {
+    id: "planora",
+    title: "Planora",
+    meta: "Productivity · Next.js · React",
+    org: "Planora",
+    headlineLead: "Fast task planning companion to",
+    headlineItalic: "capture, prioritize & ship",
+    headlineTail: "daily workflows seamlessly",
+    subcopy:
+      "Clean task management application built with Next.js and React featuring instant state persistence and responsive workflows.",
+    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Vercel"],
+    accentBg: "#f4f3ee",
+    visualKind: "planora",
+    coverImage: "/images/work-planora.png",
+    repoUrl: "https://github.com/sumittiwari1302/Planora",
+    liveUrl: "https://planora-sigma-inky.vercel.app/",
+    href: "https://planora-sigma-inky.vercel.app/",
     hrefLabel: "Visit live site",
   },
   {
     id: "ecsoc-26",
-    title: "ECSoC'26 Open Source",
-    meta: "Open Source · Systems Engineering",
-    org: "Rank 46 / ~13,000",
+    title: "ECSoC'26 Elite Coder",
+    meta: "Open Source · 98 PRs Merged · 14 Repos",
+    org: "Rank #47 · Tier Elite",
     headlineLead: "Shipping 98 merged pull requests across",
     headlineItalic: "14 open-source repositories",
-    headlineTail: "in a 35-day streak",
+    headlineTail: "reaching Tier-1 Elite Rank #47",
     subcopy:
-      "Sustained engineering sprint spanning TypeScript tooling, Next.js modules, issue triage, and production bug fixes.",
-    stack: ["TypeScript", "Next.js", "Git", "Code Review", "Testing"],
-    accentBg: "#1a1918",
+      "Elite Coder Summer of Code leaderboard score 3,097 across 14 repositories and 40+ active sprint days.",
+    stack: ["Rank #47", "98 PRs Merged", "14 Repos", "Score 3,097"],
+    accentBg: "#f7f3eb",
     visualKind: "ecsoc",
     coverImage: "/images/work-ecsoc.jpg",
     repoUrl: "https://github.com/sumittiwari1302",
@@ -238,8 +257,8 @@ export const UI_SNIPPETS: UiSnippet[] = [
     description:
       "High-clarity clinical visit card generated from multimodal triage intake and PostgreSQL history.",
     kind: "nirogi-card",
-    liveUrl: "https://nirogi-g1-ai.vercel.app/",
-    repoUrl: "https://github.com/sumittiwari1302",
+    liveUrl: "https://nirogi-g-one-ai.nirogi-ai.workers.dev/",
+    repoUrl: "https://github.com/shahkhushi0307/Nirogi-G-One",
   },
   {
     id: "snip-urgency",
@@ -249,8 +268,8 @@ export const UI_SNIPPETS: UiSnippet[] = [
     description:
       "Structured JSON classification mapping reported red-flag vitals into clear triage urgency tiers.",
     kind: "urgency-triage",
-    liveUrl: "https://nirogi-g1-ai.vercel.app/",
-    repoUrl: "https://github.com/sumittiwari1302",
+    liveUrl: "https://nirogi-g-one-ai.nirogi-ai.workers.dev/",
+    repoUrl: "https://github.com/shahkhushi0307/Nirogi-G-One",
   },
   {
     id: "snip-vitals",
@@ -260,8 +279,8 @@ export const UI_SNIPPETS: UiSnippet[] = [
     description:
       "Real-time validation pipeline parsing spoken symptoms, blood pressure readings, and risk flags into Drizzle tables.",
     kind: "vitals-stream",
-    liveUrl: "https://nirogi-g1-ai.vercel.app/",
-    repoUrl: "https://github.com/sumittiwari1302",
+    liveUrl: "https://nirogi-g-one-ai.nirogi-ai.workers.dev/",
+    repoUrl: "https://github.com/shahkhushi0307/Nirogi-G-One",
   },
   {
     id: "snip-fare",
@@ -272,7 +291,7 @@ export const UI_SNIPPETS: UiSnippet[] = [
       "Instant city and outstation cab fare calculator powered by Google Places Autocomplete.",
     kind: "swastik-fare",
     liveUrl: "https://swastik-cab.vercel.app/",
-    repoUrl: "https://github.com/sumittiwari1302",
+    repoUrl: "https://github.com/shahkhushi0307/Swastik_cab",
   },
   {
     id: "snip-invoice",
@@ -283,29 +302,29 @@ export const UI_SNIPPETS: UiSnippet[] = [
       "Automated dispatch billing table exporting itemized GST-compliant PDF receipts.",
     kind: "invoice-pdf",
     liveUrl: "https://swastik-cab.vercel.app/",
-    repoUrl: "https://github.com/sumittiwari1302",
+    repoUrl: "https://github.com/shahkhushi0307/Swastik_cab",
   },
   {
     id: "snip-ecsoc",
     title: "98-PR Streak Matrix",
     category: "Open Source",
-    label: "ECSOC'26 · RANK 46",
+    label: "ECSOC'26 · RANK #47",
     description:
-      "Contribution activity across 14 repositories maintained over a continuous 35-day open-source sprint.",
+      "Contribution activity across 14 repositories and 3,097 points on the Elite Coder leaderboard.",
     kind: "ecsoc-prs",
     liveUrl: "https://ecsoc-beta.vercel.app/projects",
     repoUrl: "https://github.com/sumittiwari1302",
   },
   {
-    id: "snip-leapx",
-    title: "Cohort Dashboard Grid",
+    id: "snip-planora",
+    title: "Planora Task Flow Matrix",
     category: "Full-Stack",
-    label: "PW LEAPX · FRONTEND",
+    label: "PLANORA · NEXT.JS",
     description:
-      "Responsive learner dashboard shell built with modular React state synchronization and keyboard navigation.",
-    kind: "leapx-ui",
-    liveUrl: "https://leapx-pune.github.io/member-dashboard/",
-    repoUrl: "https://github.com/sumittiwari1302/member-dashboard",
+      "Interactive productivity dashboard with instant priority filters and persistent local state sync.",
+    kind: "planora-ui",
+    liveUrl: "https://planora-sigma-inky.vercel.app/",
+    repoUrl: "https://github.com/sumittiwari1302/Planora",
   },
   {
     id: "snip-ctf",
@@ -336,9 +355,9 @@ export const DECORATIVE_BROWSER_TABS: ContextTab[] = [
     note: "98 merged pull requests across 14 repositories.",
   },
   {
-    id: "tab-leapx",
-    label: "PW LeapX UI",
-    note: "Modular frontend state flows and production API integrations.",
+    id: "tab-planora",
+    label: "Planora Tasks UI",
+    note: "Next.js task companion with responsive priority workflows.",
   },
 ];
 
@@ -369,11 +388,11 @@ export const WORK_LOG_ENTRIES = [
   },
   {
     num: "04",
-    org: "ECSoC'26 Open Source",
-    role: "Top Contributor — Rank 46 / ~13,000",
+    org: "ECSoC'26 Elite Coder",
+    role: "Top Contributor — Global Rank #47 · Tier Elite",
     badge: "98 PRs",
     summary:
-      "Merged 98 pull requests across 14 repositories during an unbroken 35-day engineering contribution sprint.",
+      "Merged 98 pull requests across 14 repositories, reaching 3,097 leaderboard points and Tier-1 Elite status.",
   },
   {
     num: "05",
