@@ -17,7 +17,10 @@ export interface FeaturedProject {
   subcopy: string;
   stack: string[];
   accentBg: string;
-  visualKind: "nirogi" | "swastik" | "ecsoc" | "leapx";
+  visualKind: "agentwatch" | "swastik" | "mediflow" | "nirogi" | "leapx" | "ecsoc";
+  coverImage: string;
+  repoUrl: string;
+  liveUrl?: string;
   href: string;
   hrefLabel: string;
 }
@@ -25,6 +28,8 @@ export interface FeaturedProject {
 export interface MoreWorkItem {
   title: string;
   meta: string;
+  repoUrl: string;
+  liveUrl?: string;
   href: string;
 }
 
@@ -46,6 +51,7 @@ export interface UiSnippet {
     | "leapx-ui"
     | "rift-ctf";
   liveUrl?: string;
+  repoUrl?: string;
 }
 
 export interface ContextTab {
@@ -95,20 +101,23 @@ export const HERO_EXPERIENCES = [
 
 export const FEATURED_WORK: FeaturedProject[] = [
   {
-    id: "nirogi-g-one",
-    title: "Nirogi G-One AI",
-    meta: "Full-Stack · Clinical AI · Product",
-    org: "Nirogi G-One",
-    headlineLead: "Structuring multimodal symptoms into",
-    headlineItalic: "deterministic clinical urgency",
-    headlineTail: "and printable doctor cards",
+    id: "agent-watch",
+    title: "AgentWatch",
+    meta: "AI Observability · Agent Auditing · SaaS",
+    org: "AgentWatch",
+    headlineLead: "Real-time reasoning auditor catching",
+    headlineItalic: "silent agent failures",
+    headlineTail: "before execution breaks production",
     subcopy:
-      "Built with Next.js 16, TypeScript, Express, PostgreSQL, Drizzle ORM, and Google Gemini for rapid clinical handover.",
-    stack: ["Next.js 16", "TypeScript", "PostgreSQL", "Drizzle ORM", "Gemini"],
-    accentBg: "#1a1918",
-    visualKind: "nirogi",
-    href: "https://github.com/sumittiwari1302",
-    hrefLabel: "View repository",
+      "End-to-end observability and trace telemetry for AI agent reasoning chains and tool pipelines.",
+    stack: ["Next.js", "TypeScript", "AI Agents", "Observability", "Vercel"],
+    accentBg: "#181716",
+    visualKind: "agentwatch",
+    coverImage: "/images/work-agentwatch.jpg",
+    repoUrl: "https://github.com/sumittiwari1302/AgentWatch",
+    liveUrl: "https://agent-watch-mu.vercel.app/",
+    href: "https://agent-watch-mu.vercel.app/",
+    hrefLabel: "Visit live site",
   },
   {
     id: "swastik-cabs",
@@ -123,73 +132,130 @@ export const FEATURED_WORK: FeaturedProject[] = [
     stack: ["Next.js", "Tailwind CSS", "Google Maps API", "SEO", "Billing"],
     accentBg: "#f4f3ee",
     visualKind: "swastik",
-    href: "https://swastik-cab.vercel.app",
+    coverImage: "/images/work-swastik.jpg",
+    repoUrl: "https://github.com/sumittiwari1302",
+    liveUrl: "https://swastik-cab.vercel.app/",
+    href: "https://swastik-cab.vercel.app/",
+    hrefLabel: "Visit live site",
+  },
+  {
+    id: "mediflow",
+    title: "MediFlow AI",
+    meta: "Healthcare Logistics · Forecasting · AI",
+    org: "MediFlow",
+    headlineLead: "Proactive medical resource allocation via",
+    headlineItalic: "predictive stock forecasting",
+    headlineTail: "and real-time redistribution plans",
+    subcopy:
+      "AI-powered healthcare supply chain platform minimizing wastage and stockouts through smart alerts.",
+    stack: ["Next.js", "TypeScript", "Forecasting", "Firebase", "Healthcare"],
+    accentBg: "#ece9e0",
+    visualKind: "mediflow",
+    coverImage: "/images/work-mediflow.jpg",
+    repoUrl: "https://github.com/sumittiwari1302/MediFlow",
+    liveUrl: "https://mediflow-92e6f.web.app",
+    href: "https://mediflow-92e6f.web.app",
+    hrefLabel: "Visit live site",
+  },
+  {
+    id: "nirogi-g-one",
+    title: "Nirogi G-One AI",
+    meta: "Full-Stack · Clinical AI · Product",
+    org: "Nirogi G-One",
+    headlineLead: "Structuring multimodal symptoms into",
+    headlineItalic: "deterministic clinical urgency",
+    headlineTail: "and printable doctor cards",
+    subcopy:
+      "Built with Next.js 16, TypeScript, Express, PostgreSQL, Drizzle ORM, and Google Gemini for rapid clinical handover.",
+    stack: ["Next.js 16", "TypeScript", "PostgreSQL", "Drizzle ORM", "Gemini"],
+    accentBg: "#1a1918",
+    visualKind: "nirogi",
+    coverImage: "/images/work-nirogi.jpg",
+    repoUrl: "https://github.com/sumittiwari1302",
+    href: "https://github.com/sumittiwari1302",
+    hrefLabel: "View GitHub",
+  },
+  {
+    id: "pw-leapx",
+    title: "PW LeapX Member Dashboard",
+    meta: "Frontend Architecture · Production UI",
+    org: "PW LeapX",
+    headlineLead: "Crafting responsive member workflows and",
+    headlineItalic: "high-throughput UI architecture",
+    headlineTail: "with clean state synchronization",
+    subcopy:
+      "Engineered accessible interactive views, reusable UI primitives, and reliable data-fetching pipelines.",
+    stack: ["React", "TypeScript", "Next.js", "Tailwind CSS", "REST"],
+    accentBg: "#ebe8df",
+    visualKind: "leapx",
+    coverImage: "/images/work-leapx.jpg",
+    repoUrl: "https://github.com/sumittiwari1302/member-dashboard",
+    liveUrl: "https://leapx-pune.github.io/member-dashboard/",
+    href: "https://leapx-pune.github.io/member-dashboard/",
     hrefLabel: "Visit live site",
   },
   {
     id: "ecsoc-26",
-    title: "ECSoC'26 Open Source",
+    title: "ECSoC'26 × CampusConnect",
     meta: "Open Source · Systems Engineering",
     org: "Rank 46 / ~13,000",
     headlineLead: "Shipping 98 merged pull requests across",
     headlineItalic: "14 open-source repositories",
     headlineTail: "in a 35-day streak",
     subcopy:
-      "Sustained engineering sprint spanning TypeScript tooling, Next.js modules, issue triage, and production bug fixes.",
+      "Sustained engineering sprint spanning TypeScript tooling, CampusConnect Next.js modules, issue triage, and production fixes.",
     stack: ["TypeScript", "Next.js", "Git", "Code Review", "Testing"],
     accentBg: "#1a1918",
     visualKind: "ecsoc",
-    href: "https://github.com/sumittiwari1302",
-    hrefLabel: "View GitHub",
-  },
-  {
-    id: "pw-leapx",
-    title: "PW LeapX Web Platform",
-    meta: "Frontend Architecture · Production UI",
-    org: "PW LeapX",
-    headlineLead: "Crafting responsive cohort workflows and",
-    headlineItalic: "high-throughput API interfaces",
-    headlineTail: "with clean state synchronization",
-    subcopy:
-      "Engineered accessible interactive views, reusable UI primitives, and reliable data-fetching pipelines.",
-    stack: ["React", "Next.js", "TypeScript", "Tailwind CSS", "REST"],
-    accentBg: "#f4f3ee",
-    visualKind: "leapx",
-    href: "https://github.com/sumittiwari1302",
-    hrefLabel: "View repository",
+    coverImage: "/images/work-ecsoc.jpg",
+    repoUrl: "https://github.com/sumittiwari1302/CampusConnect",
+    liveUrl: "https://campus-connect-ecsoc.vercel.app",
+    href: "https://campus-connect-ecsoc.vercel.app",
+    hrefLabel: "Visit live site",
   },
 ];
 
 export const MORE_WORK: MoreWorkItem[] = [
   {
+    title: "DevTrack — AI Developer Roadmap SaaS",
+    meta: "AI Career Roadmap · dev-track.app",
+    repoUrl: "https://github.com/sumittiwari1302/DevTrack",
+    liveUrl: "https://dev-track.app",
+    href: "https://dev-track.app",
+  },
+  {
+    title: "MeetOnMemory — AI Meeting Intelligence",
+    meta: "Semantic Search & Policy Versioning",
+    repoUrl: "https://github.com/sumittiwari1302/MeetOnMemory",
+    liveUrl: "https://meetonmemory.vercel.app",
+    href: "https://meetonmemory.vercel.app",
+  },
+  {
+    title: "HerCycle AI — PCOD Risk Prediction Platform",
+    meta: "Next.js · Supabase · XGBoost · Gemini AI",
+    repoUrl: "https://github.com/sumittiwari1302/hercycle-ai",
+    liveUrl: "https://hercycle-ai.vercel.app",
+    href: "https://hercycle-ai.vercel.app",
+  },
+  {
+    title: "Contribo — Open Source Readiness Hub",
+    meta: "Project Matching & PR Onboarding",
+    repoUrl: "https://github.com/sumittiwari1302/Contribo",
+    liveUrl: "https://contribo-one.vercel.app",
+    href: "https://contribo-one.vercel.app",
+  },
+  {
+    title: "Kepler — Autonomous Space Traffic AI",
+    meta: "Orbital Trajectory & Collision Telemetry",
+    repoUrl: "https://github.com/sumittiwari1302/Kepler",
+    liveUrl: "https://keplerai.vercel.app",
+    href: "https://keplerai.vercel.app",
+  },
+  {
     title: "RIFT'26 Hackathon & Campus CTF Arena",
     meta: "Tech Club & E-Cell · 2026",
-    href: "https://github.com/sumittiwari1302",
-  },
-  {
-    title: "Full-Stack Drizzle + PostgreSQL Starter",
-    meta: "Typed Schema & Migration Pipeline",
-    href: "https://github.com/sumittiwari1302",
-  },
-  {
-    title: "Nirogi Clinical PDF & Handover Exporter",
-    meta: "Print Layout · Visit Triage Cards",
-    href: "https://github.com/sumittiwari1302",
-  },
-  {
-    title: "Swastik Cabs Technical SEO & Schema Engine",
-    meta: "Production Structured Data & City Routes",
-    href: "https://swastik-cab.vercel.app",
-  },
-  {
-    title: "ECSoC'26 TypeScript & Next.js PR Suite",
-    meta: "Rank 46 / ~13,000 · 98 Merged PRs",
-    href: "https://github.com/sumittiwari1302",
-  },
-  {
-    title: "Automated UI & Performance Verification Harness",
-    meta: "Web Vitals & Interactive Test Suite",
-    href: "https://github.com/sumittiwari1302",
+    repoUrl: "https://github.com/sumittiwari1302/rift",
+    href: "https://github.com/sumittiwari1302/rift",
   },
 ];
 
@@ -256,6 +322,8 @@ export const UI_SNIPPETS: UiSnippet[] = [
     description:
       "Contribution activity across 14 repositories maintained over a continuous 35-day open-source sprint.",
     kind: "ecsoc-prs",
+    liveUrl: "https://campus-connect-ecsoc.vercel.app",
+    repoUrl: "https://github.com/sumittiwari1302/CampusConnect",
   },
   {
     id: "snip-leapx",
@@ -265,6 +333,8 @@ export const UI_SNIPPETS: UiSnippet[] = [
     description:
       "Responsive learner dashboard shell built with modular React state synchronization and keyboard navigation.",
     kind: "leapx-ui",
+    liveUrl: "https://leapx-pune.github.io/member-dashboard/",
+    repoUrl: "https://github.com/sumittiwari1302/member-dashboard",
   },
   {
     id: "snip-ctf",
@@ -274,6 +344,7 @@ export const UI_SNIPPETS: UiSnippet[] = [
     description:
       "Live challenge verification board and team ranking telemetry built for campus security nights.",
     kind: "rift-ctf",
+    repoUrl: "https://github.com/sumittiwari1302/rift",
   },
 ];
 

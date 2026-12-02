@@ -955,17 +955,31 @@ export function SummitSnippetsSection({
                 </button>
               </div>
 
-              {activeSnippet.liveUrl && (
-                <a
-                  href={activeSnippet.liveUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#e25531] text-white text-xs font-medium hover:bg-[#b53c1f]"
-                >
-                  <span>Visit live</span>
-                  <ArrowUpRightIcon />
-                </a>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {activeSnippet.repoUrl && (
+                  <a
+                    href={activeSnippet.repoUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#3a3a38] text-white text-xs font-medium hover:border-[#e25531] hover:text-[#e25531] transition-colors"
+                  >
+                    <span>GitHub</span>
+                    <ArrowUpRightIcon />
+                  </a>
+                )}
+
+                {activeSnippet.liveUrl && (
+                  <a
+                    href={activeSnippet.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#e25531] text-white text-xs font-medium hover:bg-[#b53c1f] transition-colors"
+                  >
+                    <span>Visit live</span>
+                    <ArrowUpRightIcon />
+                  </a>
+                )}
+              </div>
             </div>
           </div>
         )}

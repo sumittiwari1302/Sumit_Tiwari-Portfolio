@@ -589,25 +589,38 @@ body {
   animation: 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both pop-spring;
 }
 
-/* Explicit Hero Experiences Bar CSS matching samaymaurya.com */
+/* Centered Hero Experiences Bar with left label and middle-centered orgs */
 .hero-context {
   border-bottom: 1px solid var(--color-line);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
   align-items: center;
-  gap: 24px;
+  gap: 18px 24px;
   padding-block: 36px;
 }
 
 .hero-orgs {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 14px 0;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+@media (min-width: 768px) {
+  .hero-context {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    justify-items: start;
+  }
+
+  .hero-orgs {
+    grid-column: 2;
+    justify-content: center;
+  }
 }
 
 .hero-org {
