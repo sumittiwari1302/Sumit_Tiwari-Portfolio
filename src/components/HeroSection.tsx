@@ -523,22 +523,31 @@ function PolaroidVisual({ variant }: { variant: PolaroidPhoto["variant"] }) {
 
 function ExperienceEmblem({ index }: { index: number }) {
   if (index === 0) {
-    // 1M1B x IBM SkillsBuild x AICTE: AI for Sustainability emblem
     return (
-      <span aria-hidden="true" className="hero-org-mark rounded-full bg-[#e25531]/14 border border-[#e25531]/40 text-[#b53c1f]">
-        <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 19c8 0 13-5 14-14-9 1-14 6-14 14Z" />
-          <path d="M9 15c2-2 4-4 7-6" />
-        </svg>
+      <span
+        aria-hidden="true"
+        className="hero-org-mark rounded-full overflow-hidden border border-[var(--color-line)] bg-[#f1f0eb] shrink-0"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/exp-1m1b.jpg"
+          alt=""
+          className="w-full h-full object-cover scale-[1.06]"
+        />
       </span>
     );
   }
-  // PW LeapX: Forward chevrons emblem
   return (
-    <span aria-hidden="true" className="hero-org-mark rounded-[8px] bg-[#242620] text-[#e25531]">
-      <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M6 17l5-5-5-5M13 17l5-5-5-5" />
-      </svg>
+    <span
+      aria-hidden="true"
+      className="hero-org-mark rounded-[8px] overflow-hidden border border-[var(--color-line)] bg-[#000000] shrink-0"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/exp-leapx.png"
+        alt=""
+        className="w-full h-full object-contain scale-[1.05]"
+      />
     </span>
   );
 }
