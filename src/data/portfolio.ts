@@ -17,7 +17,7 @@ export interface FeaturedProject {
   subcopy: string;
   stack: string[];
   accentBg: string;
-  visualKind: "agentwatch" | "swastik" | "mediflow" | "nirogi" | "leapx" | "ecsoc";
+  visualKind: "nirogi" | "swastik" | "leapx" | "ecsoc";
   coverImage: string;
   repoUrl: string;
   liveUrl?: string;
@@ -101,23 +101,22 @@ export const HERO_EXPERIENCES = [
 
 export const FEATURED_WORK: FeaturedProject[] = [
   {
-    id: "agent-watch",
-    title: "AgentWatch",
-    meta: "AI Observability · Agent Auditing · SaaS",
-    org: "AgentWatch",
-    headlineLead: "Real-time reasoning auditor catching",
-    headlineItalic: "silent agent failures",
-    headlineTail: "before execution breaks production",
+    id: "nirogi-g-one",
+    title: "Nirogi G-One AI",
+    meta: "Full-Stack · Clinical AI · Product",
+    org: "Nirogi G-One",
+    headlineLead: "Structuring multimodal symptoms into",
+    headlineItalic: "deterministic clinical urgency",
+    headlineTail: "and printable doctor cards",
     subcopy:
-      "End-to-end observability and trace telemetry for AI agent reasoning chains and tool pipelines.",
-    stack: ["Next.js", "TypeScript", "AI Agents", "Observability", "Vercel"],
-    accentBg: "#181716",
-    visualKind: "agentwatch",
-    coverImage: "/images/work-agentwatch.jpg",
-    repoUrl: "https://github.com/sumittiwari1302/AgentWatch",
-    liveUrl: "https://agent-watch-mu.vercel.app/",
-    href: "https://agent-watch-mu.vercel.app/",
-    hrefLabel: "Visit live site",
+      "Built with Next.js 16, TypeScript, Express, PostgreSQL, Drizzle ORM, and Google Gemini for rapid clinical handover.",
+    stack: ["Next.js 16", "TypeScript", "PostgreSQL", "Drizzle ORM", "Gemini"],
+    accentBg: "#1a1918",
+    visualKind: "nirogi",
+    coverImage: "/images/work-nirogi.jpg",
+    repoUrl: "https://github.com/sumittiwari1302",
+    href: "https://github.com/sumittiwari1302",
+    hrefLabel: "View GitHub",
   },
   {
     id: "swastik-cabs",
@@ -137,43 +136,6 @@ export const FEATURED_WORK: FeaturedProject[] = [
     liveUrl: "https://swastik-cab.vercel.app/",
     href: "https://swastik-cab.vercel.app/",
     hrefLabel: "Visit live site",
-  },
-  {
-    id: "mediflow",
-    title: "MediFlow AI",
-    meta: "Healthcare Logistics · Forecasting · AI",
-    org: "MediFlow",
-    headlineLead: "Proactive medical resource allocation via",
-    headlineItalic: "predictive stock forecasting",
-    headlineTail: "and real-time redistribution plans",
-    subcopy:
-      "AI-powered healthcare supply chain platform minimizing wastage and stockouts through smart alerts.",
-    stack: ["Next.js", "TypeScript", "Forecasting", "Firebase", "Healthcare"],
-    accentBg: "#ece9e0",
-    visualKind: "mediflow",
-    coverImage: "/images/work-mediflow.jpg",
-    repoUrl: "https://github.com/sumittiwari1302/MediFlow",
-    liveUrl: "https://mediflow-92e6f.web.app",
-    href: "https://mediflow-92e6f.web.app",
-    hrefLabel: "Visit live site",
-  },
-  {
-    id: "nirogi-g-one",
-    title: "Nirogi G-One AI",
-    meta: "Full-Stack · Clinical AI · Product",
-    org: "Nirogi G-One",
-    headlineLead: "Structuring multimodal symptoms into",
-    headlineItalic: "deterministic clinical urgency",
-    headlineTail: "and printable doctor cards",
-    subcopy:
-      "Built with Next.js 16, TypeScript, Express, PostgreSQL, Drizzle ORM, and Google Gemini for rapid clinical handover.",
-    stack: ["Next.js 16", "TypeScript", "PostgreSQL", "Drizzle ORM", "Gemini"],
-    accentBg: "#1a1918",
-    visualKind: "nirogi",
-    coverImage: "/images/work-nirogi.jpg",
-    repoUrl: "https://github.com/sumittiwari1302",
-    href: "https://github.com/sumittiwari1302",
-    hrefLabel: "View GitHub",
   },
   {
     id: "pw-leapx",
@@ -196,22 +158,21 @@ export const FEATURED_WORK: FeaturedProject[] = [
   },
   {
     id: "ecsoc-26",
-    title: "ECSoC'26 × CampusConnect",
+    title: "ECSoC'26 Open Source",
     meta: "Open Source · Systems Engineering",
     org: "Rank 46 / ~13,000",
     headlineLead: "Shipping 98 merged pull requests across",
     headlineItalic: "14 open-source repositories",
     headlineTail: "in a 35-day streak",
     subcopy:
-      "Sustained engineering sprint spanning TypeScript tooling, CampusConnect Next.js modules, issue triage, and production fixes.",
+      "Sustained engineering sprint spanning TypeScript tooling, Next.js modules, issue triage, and production bug fixes.",
     stack: ["TypeScript", "Next.js", "Git", "Code Review", "Testing"],
     accentBg: "#1a1918",
     visualKind: "ecsoc",
     coverImage: "/images/work-ecsoc.jpg",
-    repoUrl: "https://github.com/sumittiwari1302/CampusConnect",
-    liveUrl: "https://campus-connect-ecsoc.vercel.app",
-    href: "https://campus-connect-ecsoc.vercel.app",
-    hrefLabel: "Visit live site",
+    repoUrl: "https://github.com/sumittiwari1302",
+    href: "https://github.com/sumittiwari1302",
+    hrefLabel: "View GitHub",
   },
 ];
 
@@ -322,8 +283,7 @@ export const UI_SNIPPETS: UiSnippet[] = [
     description:
       "Contribution activity across 14 repositories maintained over a continuous 35-day open-source sprint.",
     kind: "ecsoc-prs",
-    liveUrl: "https://campus-connect-ecsoc.vercel.app",
-    repoUrl: "https://github.com/sumittiwari1302/CampusConnect",
+    repoUrl: "https://github.com/sumittiwari1302",
   },
   {
     id: "snip-leapx",
