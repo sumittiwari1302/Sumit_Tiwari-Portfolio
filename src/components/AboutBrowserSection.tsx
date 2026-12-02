@@ -214,18 +214,18 @@ export function AboutBrowserSection() {
       ref={sectionRef}
       id="experience"
       aria-label="About Sumit"
-      className="browser-section paper-grain bg-[#f1f0eb] text-[#242620] border-t border-[#d3d3c8] py-16 sm:py-24"
+      className="browser-section paper-grain bg-[var(--color-paper)] text-[var(--color-ink)] border-t border-[var(--color-line)] py-16 sm:py-24"
     >
       <div className="mx-auto max-w-[1440px] px-6 sm:px-16 lg:px-20">
         {/* Heading + Right-Tilted Handwritten Tab Annotation matching samaymaurya.com */}
         <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p className="font-serif-editorial text-xs uppercase tracking-[1.7px] text-[#6f7168]">
+            <p className="font-serif-editorial text-xs uppercase tracking-[1.7px] text-[var(--color-ink-dim)]">
               03 / ABOUT ME
             </p>
-            <h2 className="mt-2 font-serif-editorial text-4xl sm:text-5xl font-normal tracking-tight text-[#242620]">
+            <h2 className="mt-2 font-serif-editorial text-4xl sm:text-5xl font-normal tracking-tight text-[var(--color-ink)]">
               a little more{" "}
-              <span className="relative inline-block italic text-[#b53c1f]">
+              <span className="relative inline-block italic text-[var(--color-accent-ink)]">
                 about me.
                 <svg
                   aria-hidden="true"
@@ -245,7 +245,7 @@ export function AboutBrowserSection() {
             </h2>
           </div>
 
-          <div className="flex items-center gap-2 text-[#b53c1f] self-start md:self-end md:pr-8">
+          <div className="flex items-center gap-2 text-[var(--color-accent-ink)] self-start md:self-end md:pr-8">
             <span className="font-handwriting text-2xl -rotate-3">
               yes, I have too many tabs open
             </span>

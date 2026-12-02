@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -365,7 +365,11 @@ function SnippetVisual({ kind }: { kind: UiSnippet["kind"] }) {
 
 const SUMMIT_TITLE = "the work between the case studies.";
 
-export function SummitSnippetsSection() {
+export function SummitSnippetsSection({
+  theme = "light",
+}: {
+  theme?: "light" | "dark";
+}) {
   const stageRef = useRef<HTMLDivElement>(null);
   const mountainWrapRef = useRef<HTMLDivElement>(null);
   const farRidgeRef = useRef<HTMLDivElement>(null);
@@ -378,6 +382,8 @@ export function SummitSnippetsSection() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pressedOutsideRef = useRef(false);
   const savedScrollYRef = useRef(0);
+  const themeRef = useRef<"light" | "dark">(theme);
+  const lastStageRef = useRef(0);
 
   const [selectedCategory, setSelectedCategory] =
     useState<SnippetCategory>("All");
@@ -390,6 +396,84 @@ export function SummitSnippetsSection() {
 
   const words = SUMMIT_TITLE.split(" ");
 
+  const applyStage = useCallback((stageProgress: number) => {
+    const el = stageRef.current;
+    if (!el) return;
+
+    lastStageRef.current = stageProgress;
+    const isDarkTheme = themeRef.current === "dark";
+
+    const rise = Math.max(0, Math.min(1, (stageProgress - 0.16) / 0.56));
+    const daylight = Math.max(0, Math.min(1, (stageProgress - 0.62) / 0.24));
+    const farProgress = Math.max(0, Math.min(1, rise / 0.76));
+    const nearProgress = Math.max(0, Math.min(1, (rise - 0.14) / 0.86));
+
+    const bgR = isDarkTheme ? 20 : Math.round(20 + (241 - 20) * daylight);
+    const bgG = isDarkTheme ? 18 : Math.round(18 + (240 - 18) * daylight);
+    const bgB = isDarkTheme ? 18 : Math.round(18 + (235 - 18) * daylight);
+
+    el.style.setProperty("--stage", stageProgress.toFixed(4));
+    el.style.backgroundColor = `rgb(${bgR}, ${bgG}, ${bgB})`;
+
+    if (daylightRef.current) {
+      daylightRef.current.style.opacity = isDarkTheme ? "0" : daylight.toFixed(3);
+    }
+    if (firstLightRef.current) {
+      const glowOp = daylight * (1 - daylight) * 4;
+      firstLightRef.current.style.opacity = glowOp.toFixed(3);
+    }
+    if (farRidgeRef.current) {
+      const farShiftY = (1 - farProgress) * 14;
+      farRidgeRef.current.style.transform = `translateY(${farShiftY.toFixed(2)}%)`;
+      farRidgeRef.current.style.opacity = Math.min(1, rise / 0.22).toFixed(3);
+    }
+    if (mountainWrapRef.current) {
+      const nearShiftY = (1 - nearProgress) * 20;
+      mountainWrapRef.current.style.transform = `translateY(${nearShiftY.toFixed(2)}%) scale(${(1.04 - nearProgress * 0.04).toFixed(4)})`;
+      mountainWrapRef.current.style.opacity = Math.min(1, rise / 0.18).toFixed(3);
+    }
+    if (pinsRef.current) {
+      const pinsOp = Math.max(0, Math.min(1, (stageProgress - 0.52) / 0.22));
+      pinsRef.current.style.opacity = pinsOp.toFixed(3);
+    }
+    if (subRef.current) {
+      const subOp = Math.max(0, Math.min(1, (stageProgress - 0.24) / 0.24));
+      subRef.current.style.opacity = subOp.toFixed(3);
+      subRef.current.style.color =
+        !isDarkTheme && daylight > 0.45 ? "#6f7168" : "rgba(255,255,255,0.68)";
+    }
+
+    const textProgress = Math.max(
+      0,
+      Math.min(1, (stageProgress - 0.02) / 0.44),
+    );
+    wordRefs.current.forEach((span, idx) => {
+      if (!span) return;
+      const start = (idx / Math.max(1, wordRefs.current.length)) * 0.65;
+      const local = Math.max(0, Math.min(1, (textProgress - start) / 0.35));
+      const opacity = 0.2 + local * 0.8;
+      const blur = (1 - local) * 5;
+      const translateY = (1 - local) * 0.15;
+
+      span.style.opacity = opacity.toFixed(3);
+      span.style.filter =
+        blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "none";
+      span.style.transform =
+        translateY > 0.002
+          ? `translateY(${translateY.toFixed(3)}em)`
+          : "none";
+
+      if (span.dataset.italic !== "true") {
+        span.style.color = !isDarkTheme && daylight > 0.45 ? "#242620" : "#f1f0eb";
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    themeRef.current = theme;
+    applyStage(lastStageRef.current);
+  }, [theme, applyStage]);
+
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -397,74 +481,6 @@ export function SummitSnippetsSection() {
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-
-    const applyStage = (stageProgress: number) => {
-      // Exact .summit-arrival timing from samay.css: night void (#141212) -> rise -> firstlight -> daylight (#f1f0eb)
-      const rise = Math.max(0, Math.min(1, (stageProgress - 0.16) / 0.56));
-      const daylight = Math.max(0, Math.min(1, (stageProgress - 0.62) / 0.24));
-      const farProgress = Math.max(0, Math.min(1, rise / 0.76));
-      const nearProgress = Math.max(0, Math.min(1, (rise - 0.14) / 0.86));
-
-      const bgR = Math.round(20 + (241 - 20) * daylight);
-      const bgG = Math.round(18 + (240 - 18) * daylight);
-      const bgB = Math.round(18 + (235 - 18) * daylight);
-
-      el.style.setProperty("--stage", stageProgress.toFixed(4));
-      el.style.backgroundColor = `rgb(${bgR}, ${bgG}, ${bgB})`;
-
-      if (daylightRef.current) {
-        daylightRef.current.style.opacity = daylight.toFixed(3);
-      }
-      if (firstLightRef.current) {
-        const glowOp = daylight * (1 - daylight) * 4;
-        firstLightRef.current.style.opacity = glowOp.toFixed(3);
-      }
-      if (farRidgeRef.current) {
-        const farShiftY = (1 - farProgress) * 14;
-        farRidgeRef.current.style.transform = `translateY(${farShiftY.toFixed(2)}%)`;
-        farRidgeRef.current.style.opacity = Math.min(1, rise / 0.22).toFixed(3);
-      }
-      if (mountainWrapRef.current) {
-        const nearShiftY = (1 - nearProgress) * 20;
-        mountainWrapRef.current.style.transform = `translateY(${nearShiftY.toFixed(2)}%) scale(${(1.04 - nearProgress * 0.04).toFixed(4)})`;
-        mountainWrapRef.current.style.opacity = Math.min(1, rise / 0.18).toFixed(3);
-      }
-      if (pinsRef.current) {
-        const pinsOp = Math.max(0, Math.min(1, (stageProgress - 0.52) / 0.22));
-        pinsRef.current.style.opacity = pinsOp.toFixed(3);
-      }
-      if (subRef.current) {
-        const subOp = Math.max(0, Math.min(1, (stageProgress - 0.24) / 0.24));
-        subRef.current.style.opacity = subOp.toFixed(3);
-        subRef.current.style.color =
-          daylight > 0.45 ? "#6f7168" : "rgba(255,255,255,0.68)";
-      }
-
-      const textProgress = Math.max(
-        0,
-        Math.min(1, (stageProgress - 0.02) / 0.44),
-      );
-      wordRefs.current.forEach((span, idx) => {
-        if (!span) return;
-        const start = (idx / Math.max(1, wordRefs.current.length)) * 0.65;
-        const local = Math.max(0, Math.min(1, (textProgress - start) / 0.35));
-        const opacity = 0.2 + local * 0.8;
-        const blur = (1 - local) * 5;
-        const translateY = (1 - local) * 0.15;
-
-        span.style.opacity = opacity.toFixed(3);
-        span.style.filter =
-          blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "none";
-        span.style.transform =
-          translateY > 0.002
-            ? `translateY(${translateY.toFixed(3)}em)`
-            : "none";
-
-        if (span.dataset.italic !== "true") {
-          span.style.color = daylight > 0.45 ? "#242620" : "#f1f0eb";
-        }
-      });
-    };
 
     if (prefersReduced) {
       applyStage(1);
@@ -484,7 +500,7 @@ export function SummitSnippetsSection() {
     return () => {
       trigger.kill();
     };
-  }, []);
+  }, [applyStage]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -578,7 +594,7 @@ export function SummitSnippetsSection() {
     <section
       id="summit"
       aria-label="Summit arrival and UI snippets"
-      className="summit paper-grain bg-[#f1f0eb] text-[#242620]"
+      className="summit paper-grain bg-[var(--color-paper)] text-[var(--color-ink)]"
     >
       {/* Centered Sticky Mountain Summit Arrival Stage with Pointer Spotlight, Firstlight Glow & Dual Parallax Ridges */}
       <div
@@ -708,10 +724,14 @@ export function SummitSnippetsSection() {
                 alt=""
                 className="w-full h-full object-cover object-top mix-blend-normal opacity-95"
               />
-              {/* Soft paper-mist gradient fading mountain skirt cleanly into #f1f0eb */}
+              {/* Soft paper-mist gradient fading mountain skirt cleanly into active paper theme */}
               <div
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#f1f0eb] via-[#f1f0eb]/70 to-transparent"
+                style={{
+                  background:
+                    "linear-gradient(to top, var(--color-paper) 0%, transparent 100%)",
+                }}
+                className="absolute inset-x-0 bottom-0 h-28"
               />
             </div>
 
@@ -745,7 +765,7 @@ export function SummitSnippetsSection() {
                     className="w-px bg-[#e25531]/70"
                     style={{ height: `${24 + (i % 2) * 14}px` }}
                   />
-                  <span className="text-[9.5px] uppercase tracking-[0.18em] font-semibold text-[#242620] bg-[#f1f0eb]/90 px-2.5 py-0.5 rounded-full group-hover:bg-[#242620] group-hover:text-[#f1f0eb] transition-colors">
+                  <span className="text-[9.5px] uppercase tracking-[0.18em] font-semibold text-[var(--color-ink)] bg-[var(--color-paper)]/90 px-2.5 py-0.5 rounded-full group-hover:bg-[var(--color-ink)] group-hover:text-[var(--color-paper)] transition-colors">
                     {label}
                   </span>
                 </button>
@@ -760,14 +780,14 @@ export function SummitSnippetsSection() {
         ref={snippetsGridRef}
         className="mx-auto max-w-[1440px] px-6 sm:px-16 lg:px-20 pt-10 pb-20 sm:pb-28"
       >
-        <div className="pt-8 border-t border-[#d3d3c8] flex flex-col gap-6">
+        <div className="pt-8 border-t border-[var(--color-line)] flex flex-col gap-6">
           <div>
-            <p className="font-serif-editorial text-xs uppercase tracking-[1.7px] text-[#6f7168]">
+            <p className="font-serif-editorial text-xs uppercase tracking-[1.7px] text-[var(--color-ink-dim)]">
               02 / UI SNIPPETS — DIFFERENT SCREENS. SAME CRAFT.
             </p>
-            <h2 className="mt-2 font-serif-editorial text-3xl sm:text-5xl font-normal tracking-tight text-[#242620]">
+            <h2 className="mt-2 font-serif-editorial text-3xl sm:text-5xl font-normal tracking-tight text-[var(--color-ink)]">
               little pieces of UI,{" "}
-              <span className="italic text-[#b53c1f]">
+              <span className="italic text-[var(--color-accent-ink)]">
                 across AI, web &amp; systems.
               </span>
             </h2>
@@ -801,8 +821,8 @@ export function SummitSnippetsSection() {
                   }}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}
                   className={`shrink-0 px-3.5 py-2 rounded-full border text-xs font-medium transition-colors ${selected
-                    ? "border-[#242620] bg-[#242620] text-[#f1f0eb]"
-                    : "border-[#d3d3c8] bg-transparent text-[#242620] hover:border-[#242620]"
+                    ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-[var(--color-paper)]"
+                    : "border-[var(--color-line)] bg-transparent text-[var(--color-ink)] hover:border-[var(--color-ink)]"
                     }`}
                 >
                   {category} <span className="opacity-65">{count}</span>
@@ -827,19 +847,19 @@ export function SummitSnippetsSection() {
                 setModalIndex(idx);
               }}
               style={{ boxShadow: "var(--shadow-2)" }}
-              className="group text-left rounded-[9px] bg-[#faf9f4] p-3 flex flex-col gap-3 hover:-translate-y-1.5 hover:border-[#242620] hover:shadow-[var(--shadow-3)] border border-[#d3d3c8] transition-all duration-200 cursor-pointer"
+              className="group text-left rounded-[9px] bg-[var(--color-card)] p-3 flex flex-col gap-3 hover:-translate-y-1.5 hover:border-[var(--color-ink)] hover:shadow-[var(--shadow-3)] border border-[var(--color-line)] transition-all duration-200 cursor-pointer"
             >
-              <div className="w-full aspect-[16/10] rounded-[6px] overflow-hidden border border-[#d3d3c8] relative">
+              <div className="w-full aspect-[16/10] rounded-[6px] overflow-hidden border border-[var(--color-line)] relative">
                 <SnippetVisual kind={snip.kind} />
-                <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[#242620] text-[#f1f0eb] text-[10px] font-medium">
+                <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[var(--color-ink)] text-[var(--color-paper)] text-[10px] font-medium">
                   View ↗
                 </span>
               </div>
               <div className="px-1 pb-1">
-                <div className="text-[10px] uppercase tracking-[0.14em] text-[#b53c1f] font-medium">
+                <div className="text-[10px] uppercase tracking-[0.14em] text-[var(--color-accent-ink)] font-medium">
                   {snip.label}
                 </div>
-                <div className="text-base font-semibold text-[#242620] mt-0.5 group-hover:text-[#b53c1f] transition-colors">
+                <div className="text-base font-semibold text-[var(--color-ink)] mt-0.5 group-hover:text-[var(--color-accent-ink)] transition-colors">
                   {snip.title}
                 </div>
               </div>

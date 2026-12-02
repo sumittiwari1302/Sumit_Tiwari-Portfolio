@@ -7,6 +7,8 @@ import { CloseIcon, SoundWaveIcon } from "./GeometricIcons";
 interface SoundControlsProps {
   isDark: boolean;
   scrolled: boolean;
+  theme: "light" | "dark";
+  onToggleTheme: () => void;
   soundEnabled: boolean;
   volume: number;
   soundStyle: SoundStyle;
@@ -19,6 +21,8 @@ interface SoundControlsProps {
 export function HeaderNav({
   isDark,
   scrolled,
+  theme,
+  onToggleTheme,
   soundEnabled,
   volume,
   soundStyle,
@@ -36,14 +40,14 @@ export function HeaderNav({
           role="dialog"
           aria-label="Sound settings"
           data-testid="sound-popover"
-          className="w-[272px] rounded-xl border border-[#d3d3c8] bg-[#f1f0eb] text-[#242620] p-4 shadow-[0_18px_40px_rgba(36,38,32,0.18)]"
+          className="w-[272px] rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)] text-[var(--color-ink)] p-4 shadow-[0_18px_40px_rgba(36,38,32,0.22)]"
         >
-          <div className="flex items-start justify-between gap-2 pb-3 border-b border-[#d3d3c8]">
+          <div className="flex items-start justify-between gap-2 pb-3 border-b border-[var(--color-line)]">
             <div>
-              <p className="font-serif-editorial italic text-lg leading-tight text-[#242620]">
+              <p className="font-serif-editorial italic text-lg leading-tight text-[var(--color-ink)]">
                 Make it sound like you.
               </p>
-              <p className="text-[11px] text-[#6f7168] mt-0.5">
+              <p className="text-[11px] text-[var(--color-ink-dim)] mt-0.5">
                 Saved for your next visit.
               </p>
             </div>
@@ -51,7 +55,7 @@ export function HeaderNav({
               type="button"
               aria-label="Close sound settings"
               onClick={() => setSettingsOpen(false)}
-              className="p-1 text-[#6f7168] hover:text-[#242620]"
+              className="p-1 text-[var(--color-ink-dim)] hover:text-[var(--color-ink)]"
             >
               <CloseIcon />
             </button>
@@ -63,7 +67,7 @@ export function HeaderNav({
               <button
                 type="button"
                 onClick={onToggleSound}
-                className="text-xs underline underline-offset-4 text-[#b53c1f]"
+                className="text-xs underline underline-offset-4 text-[var(--color-accent-ink)]"
               >
                 {soundEnabled ? "Turn sound off" : "Turn sound on"}
               </button>
@@ -72,7 +76,7 @@ export function HeaderNav({
             <label className="flex flex-col gap-1.5 text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-medium">Volume</span>
-                <span className="text-[#6f7168]">{volume}%</span>
+                <span className="text-[var(--color-ink-dim)]">{volume}%</span>
               </div>
               <input
                 type="range"
@@ -80,7 +84,7 @@ export function HeaderNav({
                 max={100}
                 value={volume}
                 onChange={(e) => onChangeVolume(Number(e.target.value))}
-                className="w-full accent-[#b53c1f]"
+                className="w-full accent-[#e25531]"
               />
             </label>
 
@@ -95,8 +99,8 @@ export function HeaderNav({
                         key={style}
                         className={`text-center py-1.5 rounded-md border text-[11px] font-medium cursor-pointer transition-colors ${
                           active
-                            ? "border-[#242620] bg-[#242620] text-[#f1f0eb]"
-                            : "border-[#d3d3c8] bg-white/60 text-[#242620] hover:border-[#242620]"
+                            ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-[var(--color-paper)]"
+                            : "border-[var(--color-line)] bg-[var(--color-paper-soft)] text-[var(--color-ink)] hover:border-[var(--color-ink)]"
                         }`}
                       >
                         <input
@@ -116,18 +120,18 @@ export function HeaderNav({
             </fieldset>
           </div>
 
-          <div className="pt-2 border-t border-[#d3d3c8] flex items-center justify-between">
+          <div className="pt-2 border-t border-[var(--color-line)] flex items-center justify-between">
             <button
               type="button"
               onClick={onPreviewSound}
-              className="text-xs font-medium text-[#b53c1f] hover:underline"
+              className="text-xs font-medium text-[var(--color-accent-ink)] hover:underline"
             >
               Preview ↗
             </button>
             <button
               type="button"
               onClick={() => setSettingsOpen(false)}
-              className="px-2.5 py-1 rounded-md border border-[#d3d3c8] text-[11px] font-medium hover:border-[#242620]"
+              className="px-2.5 py-1 rounded-md border border-[var(--color-line)] text-[11px] font-medium hover:border-[var(--color-ink)]"
             >
               Done
             </button>
@@ -136,19 +140,47 @@ export function HeaderNav({
       )}
 
       {scrolled ? (
-        <button
-          type="button"
-          onClick={() => setSettingsOpen((prev) => !prev)}
-          data-testid="sound-collapsed-pill"
-          aria-label="Open sound controls"
-          className={`w-10 h-10 rounded-full border backdrop-blur-md flex items-center justify-center shadow-sm transition-colors ${
-            isDark
-              ? "bg-[#1b1918]/90 border-[#383432] text-[#e25531] hover:border-[#e25531]"
-              : "bg-[#f1f0eb]/90 border-[#d3d3c8] text-[#e25531] hover:border-[#242620]"
-          }`}
-        >
-          <SoundWaveIcon enabled={soundEnabled} />
-        </button>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setSettingsOpen((prev) => !prev)}
+            data-testid="sound-collapsed-pill"
+            aria-label="Open sound controls"
+            className={`w-10 h-10 rounded-full border backdrop-blur-md flex items-center justify-center shadow-sm transition-colors ${
+              isDark
+                ? "bg-[#1b1918]/90 border-[#383432] text-[#e25531] hover:border-[#e25531]"
+                : "bg-[#f1f0eb]/90 border-[#d3d3c8] text-[#e25531] hover:border-[#242620]"
+            }`}
+          >
+            <SoundWaveIcon enabled={soundEnabled} />
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-pressed={theme === "dark"}
+            aria-label={
+              theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+            }
+            data-testid="floating-theme-toggle"
+            className={`w-10 h-10 rounded-full border backdrop-blur-md flex items-center justify-center shadow-sm transition-colors cursor-pointer ${
+              isDark
+                ? "bg-[#1b1918]/90 border-[#383432] text-[#f1f0eb] hover:border-[#e25531]"
+                : "bg-[#f1f0eb]/90 border-[#d3d3c8] text-[#242620] hover:border-[#242620]"
+            }`}
+          >
+            {theme === "dark" ? (
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="w-4 h-4 text-[#e25531]" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+                <circle cx="8" cy="8" r="3" />
+                <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" />
+              </svg>
+            ) : (
+              <svg aria-hidden="true" viewBox="0 0 16 16" className="w-4 h-4 text-[#242620]" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.6 5.6 0 1 0 7.3 7.3Z" />
+              </svg>
+            )}
+          </button>
+        </div>
       ) : (
         <div className="flex items-center gap-1.5">
           <button
@@ -156,9 +188,9 @@ export function HeaderNav({
             onClick={onToggleSound}
             aria-pressed={soundEnabled}
             data-testid="sound-toggle"
-            className="inline-flex items-center gap-2 h-[30px] px-3 rounded-full border border-[#d3d3c8] bg-[#f1f0eb]/90 backdrop-blur-sm text-[#242620] text-[10px] font-medium tracking-wider uppercase hover:border-[#242620] transition-colors"
+            className="inline-flex items-center gap-2 h-[30px] px-3 rounded-full border border-[var(--color-line)] bg-[var(--color-paper)]/90 backdrop-blur-sm text-[var(--color-ink)] text-[10px] font-medium tracking-wider uppercase hover:border-[var(--color-ink)] transition-colors"
           >
-            <span className={soundEnabled ? "text-[#e25531]" : "text-[#6f7168]"}>
+            <span className={soundEnabled ? "text-[#e25531]" : "text-[var(--color-ink-dim)]"}>
               <SoundWaveIcon enabled={soundEnabled} />
             </span>
             <span>{soundEnabled ? "SOUND ON" : "SOUND OFF"}</span>
@@ -170,7 +202,7 @@ export function HeaderNav({
             aria-label="Customize sound"
             data-testid="customize-sound-btn"
             onClick={() => setSettingsOpen((prev) => !prev)}
-            className="w-[30px] h-[30px] rounded-full border border-[#d3d3c8] bg-[#f1f0eb] text-[#6f7168] hover:text-[#242620] hover:border-[#242620] flex items-center justify-center transition-colors"
+            className="w-[30px] h-[30px] rounded-full border border-[var(--color-line)] bg-[var(--color-paper)] text-[var(--color-ink-dim)] hover:text-[var(--color-ink)] hover:border-[var(--color-ink)] flex items-center justify-center transition-colors"
           >
             <svg
               aria-hidden="true"
@@ -186,6 +218,34 @@ export function HeaderNav({
                 strokeLinecap="round"
               />
             </svg>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-pressed={theme === "dark"}
+            aria-label={
+              theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+            }
+            data-testid="bottom-theme-toggle"
+            className="inline-flex items-center gap-1.5 h-[30px] px-3 rounded-full border border-[var(--color-line)] bg-[var(--color-paper)]/90 backdrop-blur-sm text-[var(--color-ink)] text-[10px] font-medium tracking-wider uppercase hover:border-[var(--color-accent)] transition-colors cursor-pointer"
+          >
+            {theme === "dark" ? (
+              <>
+                <svg aria-hidden="true" viewBox="0 0 16 16" className="w-3 h-3 text-[#e25531]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                  <circle cx="8" cy="8" r="2.8" />
+                  <path d="M8 1.6v1.4M8 13v1.4M1.6 8H3M13 8h1.4M3.5 3.5l1 1M11.5 11.5l1 1M12.5 3.5l-1 1M4.5 11.5l-1 1" />
+                </svg>
+                <span>LIGHT</span>
+              </>
+            ) : (
+              <>
+                <svg aria-hidden="true" viewBox="0 0 16 16" className="w-3 h-3 text-[#b53c1f]" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.6 5.6 0 1 0 7.3 7.3Z" />
+                </svg>
+                <span>DARK</span>
+              </>
+            )}
           </button>
         </div>
       )}

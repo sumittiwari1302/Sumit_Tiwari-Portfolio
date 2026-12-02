@@ -26,12 +26,39 @@ export function PortfolioShell() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [volume, setVolume] = useState(75);
   const [soundStyle, setSoundStyle] = useState<SoundStyle>("Original");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
     const prefs = soundEngine.load();
     setSoundEnabled(prefs.enabled);
     setVolume(prefs.volume);
     setSoundStyle(prefs.style);
+
+    try {
+      const savedTheme = window.localStorage.getItem("sumit-portfolio-theme");
+      if (savedTheme === "dark" || savedTheme === "light") {
+        setTheme(savedTheme);
+        document.documentElement.dataset.theme = savedTheme;
+      } else {
+        document.documentElement.dataset.theme = "light";
+      }
+    } catch {
+      document.documentElement.dataset.theme = "light";
+    }
+  }, []);
+
+  const handleToggleTheme = useCallback(() => {
+    soundEngine.play("click");
+    setTheme((prev) => {
+      const next = prev === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      try {
+        window.localStorage.setItem("sumit-portfolio-theme", next);
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
   }, []);
 
   const handlePreloaderComplete = useCallback(() => {
@@ -154,12 +181,13 @@ export function PortfolioShell() {
 
   return (
     <div
+      data-theme={theme}
       data-preloader-exiting={preloaderExiting ? "true" : "false"}
       data-preloader-done={preloaderDone ? "true" : "false"}
     >
       <a
         href="#main-content"
-        className="visually-hidden fixed top-3 left-3 z-50 px-3 py-2 rounded-md bg-[#242620] text-[#f1f0eb] text-xs"
+        className="visually-hidden fixed top-3 left-3 z-50 px-3 py-2 rounded-md bg-[var(--color-ink)] text-[var(--color-paper)] text-xs"
       >
         Skip to main content
       </a>
@@ -169,11 +197,13 @@ export function PortfolioShell() {
         onComplete={handlePreloaderComplete}
       />
 
-      <PencilProgress isDark={isDarkZone} />
+      <PencilProgress isDark={isDarkZone || theme === "dark"} />
 
       <HeaderNav
-        isDark={isDarkZone}
+        isDark={isDarkZone || theme === "dark"}
         scrolled={scrolledPastTop}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
         soundEnabled={soundEnabled}
         volume={volume}
         soundStyle={soundStyle}
@@ -184,10 +214,14 @@ export function PortfolioShell() {
       />
 
       <main id="main-content" tabIndex={-1}>
-        <HeroSection onJump={handleJump} />
-        <IntroThreeStage onSkipToWork={() => handleJump("#work")} />
+        <HeroSection
+          onJump={handleJump}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+        />
+        <IntroThreeStage onSkipToWork={() => handleJump("#work")} theme={theme} />
         <FeaturedWorkRail onSkipAhead={() => handleJump("#summit")} />
-        <SummitSnippetsSection />
+        <SummitSnippetsSection theme={theme} />
         <AboutBrowserSection />
       </main>
 

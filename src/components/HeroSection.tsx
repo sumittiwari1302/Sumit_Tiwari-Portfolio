@@ -577,7 +577,7 @@ function HoverWord({
           e.preventDefault();
           onJump(target);
         }}
-        className="text-[#242620] font-medium underline decoration-dotted decoration-[#6f7168] underline-offset-4 hover:text-[#b53c1f] hover:decoration-[#e25531] transition-colors"
+        className="text-[var(--color-ink)] font-medium underline decoration-dotted decoration-[var(--color-ink-dim)] underline-offset-4 hover:text-[var(--color-accent-ink)] hover:decoration-[#e25531] transition-colors"
       >
         {label}
       </a>
@@ -585,12 +585,12 @@ function HoverWord({
         <span
           aria-hidden="true"
           style={{ "--tilt": tilt } as React.CSSProperties}
-          className="hero-hoverword-pop pointer-events-none absolute left-1/2 bottom-full mb-3 w-[164px] rounded-[9px] border border-[#d3d3c8] bg-[#ffffff] p-2.5 shadow-[0_14px_30px_rgba(36,38,32,0.16)] z-30 block text-left"
+          className="hero-hoverword-pop pointer-events-none absolute left-1/2 bottom-full mb-3 w-[164px] rounded-[9px] border border-[var(--color-line)] bg-[var(--color-card)] p-2.5 shadow-[0_14px_30px_rgba(36,38,32,0.18)] z-30 block text-left"
         >
-          <span className="block text-[9px] uppercase tracking-[0.14em] text-[#b53c1f] font-semibold">
+          <span className="block text-[9px] uppercase tracking-[0.14em] text-[var(--color-accent-ink)] font-semibold">
             {cardTitle}
           </span>
-          <span className="block text-[11px] font-medium text-[#242620] mt-0.5 leading-snug">
+          <span className="block text-[11px] font-medium text-[var(--color-ink)] mt-0.5 leading-snug">
             {cardSub}
           </span>
         </span>
@@ -601,12 +601,68 @@ function HoverWord({
 
 interface HeroSectionProps {
   onJump: (selector: string) => void;
+  theme: "light" | "dark";
+  onToggleTheme: () => void;
 }
 
-export function HeroSection({ onJump }: HeroSectionProps) {
+export function HeroSection({
+  onJump,
+  theme,
+  onToggleTheme,
+}: HeroSectionProps) {
   const [liftedId, setLiftedId] = useState<string | null>(null);
   const [hoveredPolaroidId, setHoveredPolaroidId] = useState<string | null>(null);
   const wordmarkTextRef = useRef<HTMLSpanElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const mountainRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const heroEl = heroRef.current;
+    const mountainEl = mountainRef.current;
+    if (!heroEl || !mountainEl) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let rafId = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+
+    const clearSpotlight = () => {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+      delete mountainEl.dataset.active;
+    };
+
+    const handleMove = (e: PointerEvent) => {
+      if (reducedMotion.matches || e.pointerType === "touch") return;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const rect = heroEl.getBoundingClientRect();
+        mountainEl.style.setProperty("--mountain-x", `${pointerX - rect.left}px`);
+        mountainEl.style.setProperty("--mountain-y", `${pointerY - rect.top}px`);
+        mountainEl.dataset.active = "true";
+      });
+    };
+
+    heroEl.addEventListener("pointermove", handleMove, { passive: true });
+    heroEl.addEventListener("pointerenter", handleMove, { passive: true });
+    heroEl.addEventListener("pointerleave", clearSpotlight);
+    heroEl.addEventListener("pointercancel", clearSpotlight);
+    window.addEventListener("blur", clearSpotlight);
+    window.addEventListener("scroll", clearSpotlight, { passive: true });
+
+    return () => {
+      clearSpotlight();
+      heroEl.removeEventListener("pointermove", handleMove);
+      heroEl.removeEventListener("pointerenter", handleMove);
+      heroEl.removeEventListener("pointerleave", clearSpotlight);
+      heroEl.removeEventListener("pointercancel", clearSpotlight);
+      window.removeEventListener("blur", clearSpotlight);
+      window.removeEventListener("scroll", clearSpotlight);
+    };
+  }, []);
 
   const togglePolaroid = (id: string) => {
     setLiftedId((prev) => {
@@ -624,33 +680,17 @@ export function HeroSection({ onJump }: HeroSectionProps) {
 
   return (
     <header
+      ref={heroRef}
       id="hero"
-      className="hero paper-grain relative overflow-hidden bg-[#f1f0eb] text-[#242620] min-h-[100svh] flex flex-col justify-between px-6 sm:px-[5.5%]"
+      className="hero paper-grain relative overflow-hidden bg-[var(--color-paper)] text-[var(--color-ink)] flex flex-col px-6 sm:px-[5.5%]"
     >
-      {/* Subtle Horizon Alpine Panorama Hero Backdrop preserving crisp #f1f0eb paper */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[72%] z-0 select-none overflow-hidden"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/hero-mountains.jpg"
-          alt=""
-          className="w-full h-full object-cover object-[50%_74%] opacity-[0.34] mix-blend-multiply"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(180deg, #f1f0eb 0%, rgba(241,240,235,0.72) 28%, rgba(241,240,235,0.12) 68%, rgba(241,240,235,0.78) 92%, #f1f0eb 100%)",
-          }}
-        />
-      </div>
+      {/* Samay-matched cursor-revealed Hero alpine backdrop */}
+      <div ref={mountainRef} className="hero-mountain" aria-hidden="true" />
 
-      {/* Top Navigation matching samaymaurya.com (.hero-nav) */}
+      {/* Top Navigation matching samaymaurya.com (.hero-nav) + Dark/Light theme button */}
       <nav
         aria-label="Primary"
-        className="hero-nav relative z-10 border-b border-[#d3d3c8] grid grid-cols-[1fr_auto] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 py-[22px] text-[15px]"
+        className="hero-nav relative z-10 border-b border-[var(--color-line)] grid grid-cols-[1fr_auto] md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 py-[22px] text-[15px]"
       >
         <div className="hidden md:block" />
 
@@ -662,7 +702,7 @@ export function HeroSection({ onJump }: HeroSectionProps) {
                 e.preventDefault();
                 onJump("#work");
               }}
-              className="hero-nav-link min-h-[32px] inline-flex items-center hover:text-[#b53c1f] transition-colors"
+              className="hero-nav-link min-h-[32px] inline-flex items-center hover:text-[var(--color-accent-ink)] transition-colors"
             >
               work
             </a>
@@ -674,7 +714,7 @@ export function HeroSection({ onJump }: HeroSectionProps) {
                 e.preventDefault();
                 onJump("#experience");
               }}
-              className="hero-nav-link min-h-[32px] inline-flex items-center hover:text-[#b53c1f] transition-colors"
+              className="hero-nav-link min-h-[32px] inline-flex items-center hover:text-[var(--color-accent-ink)] transition-colors"
             >
               about me
             </a>
@@ -686,7 +726,7 @@ export function HeroSection({ onJump }: HeroSectionProps) {
                 e.preventDefault();
                 onJump("#experience");
               }}
-              className="hero-nav-link group min-h-[32px] inline-flex items-center gap-1.5 hover:text-[#b53c1f] transition-colors"
+              className="hero-nav-link group min-h-[32px] inline-flex items-center gap-1.5 hover:text-[var(--color-accent-ink)] transition-colors"
             >
               <span>resume</span>
               <DownloadIcon className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-y-0.5" />
@@ -694,10 +734,55 @@ export function HeroSection({ onJump }: HeroSectionProps) {
           </li>
         </ul>
 
-        <div className="flex items-center justify-end md:col-start-3">
+        <div className="flex items-center justify-end gap-3 sm:gap-4 md:col-start-3">
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.play("tab");
+              onToggleTheme();
+            }}
+            aria-pressed={theme === "dark"}
+            aria-label={
+              theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+            }
+            data-testid="hero-theme-toggle"
+            className="min-h-[30px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--color-line)] bg-[var(--color-paper-soft)]/60 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--color-ink)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent-ink)] transition-colors cursor-pointer"
+          >
+            {theme === "dark" ? (
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                className="w-3.5 h-3.5 text-[#e25531]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              >
+                <circle cx="8" cy="8" r="3" />
+                <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" />
+              </svg>
+            ) : (
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                className="w-3.5 h-3.5 text-[#b53c1f]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.6 5.6 0 1 0 7.3 7.3Z" />
+              </svg>
+            )}
+            <span className="hidden sm:inline">
+              {theme === "dark" ? "Light" : "Dark"}
+            </span>
+          </button>
+
           <a
             href={SOCIAL_LINKS.email}
-            className="group min-h-[32px] inline-flex items-center gap-1 text-[15px] hover:text-[#b53c1f] transition-colors"
+            className="group min-h-[32px] inline-flex items-center gap-1 text-[15px] hover:text-[var(--color-accent-ink)] transition-colors whitespace-nowrap"
           >
             <span>say hey</span>
             <span className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
@@ -707,15 +792,15 @@ export function HeroSection({ onJump }: HeroSectionProps) {
         </div>
       </nav>
 
-      {/* Main Eyebrow + Hero Stage with Absolute Pinboard (.hero-stage + .hero-pinboard) */}
-      <div className="relative z-10 flex-1 flex flex-col justify-center">
-        <div className="pt-8 sm:pt-12 flex items-baseline justify-between gap-6 hero-enter">
-          <p className="text-[12px] uppercase tracking-[1.7px] font-medium text-[#242620]">
+      {/* Main Eyebrow + Hero Stage with Absolute Pinboard (.hero-eyebrow + .hero-stage) */}
+      <div className="relative z-10 flex flex-col">
+        <div className="pt-12 flex items-baseline justify-between gap-6 hero-enter">
+          <p className="text-[12px] uppercase tracking-[1.7px] font-medium text-[var(--color-ink)] m-0">
             AI Systems &amp; Full-Stack Engineer
           </p>
         </div>
 
-        <div className="hero-stage relative min-h-[340px] lg:min-h-[clamp(390px,30vw,510px)] pt-5 pb-6 flex flex-col lg:block justify-between">
+        <div className="hero-stage relative min-h-[360px] lg:min-h-[clamp(390px,30vw,510px)] pt-[22px] flex flex-col lg:block justify-between">
           {/* Left Hero Typography ("hey, I'm" + monumental "sumit." with hopping cat) */}
           <div className="relative z-[3] hero-enter">
             <div
@@ -723,29 +808,27 @@ export function HeroSection({ onJump }: HeroSectionProps) {
               onMouseEnter={() => soundEngine.play("preview")}
             >
               <p
-                className="font-serif-editorial italic text-[#242620] leading-none tracking-[-0.02em] m-0"
-                style={{ fontSize: "clamp(50px, 5.6vw, 96px)" }}
+                className="font-serif-editorial italic text-[var(--color-ink)] leading-none tracking-[-0.02em] m-0"
+                style={{ fontSize: "clamp(54px, 5.6vw, 100px)" }}
               >
                 hey, I&apos;m
               </p>
               <svg
                 aria-hidden="true"
-                viewBox="0 0 240 16"
+                viewBox="0 0 220 18"
                 preserveAspectRatio="none"
-                className="hero-squiggle pointer-events-none absolute left-[6%] -bottom-[0.26em] w-[78%] h-3.5 text-[#e25531]"
+                className="hero-squiggle pointer-events-none absolute left-[0.1em] -bottom-[0.32em] w-[78%] h-auto text-[#e25531]"
                 fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
               >
-                <path
-                  d="M2 8 Q18 2 34 8 T66 8 T98 8 T130 8 T162 8 T194 8 T226 8"
-                  stroke="currentColor"
-                  strokeWidth="2.8"
-                  strokeLinecap="round"
-                />
+                <path d="M3 11c18-9 30 8 48 2s28-11 46-3 30 9 47 1 32-8 52 1 18 4 21 3" />
               </svg>
             </div>
 
             <h1
-              className="hero-name relative z-[2] font-semibold text-[#242620] select-none leading-[0.80] flex items-baseline w-max mt-[0.12em] -ml-[0.04em]"
+              className="hero-name relative z-[2] font-semibold text-[var(--color-ink)] select-none leading-[0.80] flex items-baseline w-max mt-[0.12em] -ml-[0.04em]"
               style={{
                 fontSize: "clamp(120px, 16.5vw, 300px)",
                 letterSpacing: "-0.035em",
@@ -765,19 +848,19 @@ export function HeroSection({ onJump }: HeroSectionProps) {
                   onJump("#experience");
                 }}
                 onMouseEnter={() => soundEngine.play("tab")}
-                className="hero-dot relative inline-flex items-center justify-center w-[0.155em] h-[0.155em] rounded-full bg-[#e25531] ml-[0.04em] border-0 p-0 cursor-pointer pointer-events-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#242620]"
+                className="hero-dot relative inline-flex items-center justify-center w-[0.155em] h-[0.155em] rounded-full bg-[#e25531] ml-[0.04em] border-0 p-0 cursor-pointer pointer-events-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-ink)]"
               >
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 40 40"
                   fill="none"
-                  stroke="#f1f0eb"
+                  stroke="var(--color-paper)"
                   strokeWidth="3.2"
                   strokeLinecap="round"
                   className="hero-dot-face w-full h-full"
                 >
-                  <circle cx="14" cy="16" r="1.8" fill="#f1f0eb" stroke="none" />
-                  <circle cx="26" cy="16" r="1.8" fill="#f1f0eb" stroke="none" />
+                  <circle cx="14" cy="16" r="1.8" fill="var(--color-paper)" stroke="none" />
+                  <circle cx="26" cy="16" r="1.8" fill="var(--color-paper)" stroke="none" />
                   <path d="M12 24c2.6 4 13.4 4 16 0" />
                 </svg>
               </button>
@@ -785,7 +868,7 @@ export function HeroSection({ onJump }: HeroSectionProps) {
           </div>
 
           {/* Right Absolute Overlap Pinboard (.hero-pinboard matching samaymaurya.com) */}
-          <div className="hero-pinboard z-[4] hero-enter hero-enter-delay-1 relative mt-10 lg:mt-0 lg:absolute lg:top-[10%] lg:right-0 w-full max-w-[460px] lg:max-w-none lg:w-[clamp(400px,33vw,560px)] aspect-[1.68] mx-auto lg:mx-0">
+          <div className="hero-pinboard z-[4] hero-enter hero-enter-delay-1 relative mt-10 lg:mt-0 lg:absolute lg:top-[14%] lg:right-0 w-full max-w-[460px] lg:max-w-none lg:w-[clamp(400px,33vw,580px)] aspect-[1.7] mx-auto lg:mx-0">
             {HERO_POLAROIDS.map((photo, index) => {
               const isLifted = liftedId === photo.id;
               const isHovered = hoveredPolaroidId === photo.id;
@@ -810,7 +893,7 @@ export function HeroSection({ onJump }: HeroSectionProps) {
                       ? "rgba(36, 38, 32, 0.24) 0px 28px 50px, rgba(36, 38, 32, 0.06) 0px 0px 0px 1px"
                       : "rgba(36, 38, 32, 0.12) 0px 12px 30px, rgba(36, 38, 32, 0.04) 0px 0px 0px 1px",
                   }}
-                  className="hero-polaroid absolute w-[clamp(140px,13.5vw,232px)] bg-[#ffffff] p-[10px] pb-[14px] rounded-[2px] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+                  className="hero-polaroid absolute w-[clamp(170px,13.5vw,238px)] bg-[#ffffff] p-[10px] pb-[14px] rounded-[2px] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
                 >
                   <button
                     type="button"
@@ -835,11 +918,11 @@ export function HeroSection({ onJump }: HeroSectionProps) {
             {/* Handwritten "that's me" + curved SVG arrow matching .hero-hand */}
             <span
               aria-hidden="true"
-              className="pointer-events-none hidden sm:inline-flex items-end gap-1.5 font-handwriting text-[clamp(20px,1.6vw,26px)] text-[#242620] leading-none absolute -bottom-[8%] left-[41%] -rotate-4"
+              className="pointer-events-none hidden sm:inline-flex items-end gap-1.5 font-handwriting text-[clamp(20px,1.6vw,26px)] text-[var(--color-ink)] leading-none absolute -bottom-[9%] left-[41%] -rotate-4"
             >
               <svg
                 viewBox="0 0 60 90"
-                className="w-9 h-auto mb-2 text-[#242620]"
+                className="w-10 h-auto mb-2 text-[var(--color-ink)]"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2.4"
@@ -855,14 +938,14 @@ export function HeroSection({ onJump }: HeroSectionProps) {
         </div>
 
         {/* Mid Editorial Statement & Hoverable Keyword Popups (.hero-foot) */}
-        <div className="hero-foot mt-8 lg:mt-10 pb-8 border-b border-[#d3d3c8] grid grid-cols-1 md:grid-cols-3 items-end gap-8 hero-enter hero-enter-delay-2">
+        <div className="hero-foot pt-[10px] pb-[36px] border-b border-[var(--color-line)] grid grid-cols-1 md:grid-cols-3 items-end gap-8 hero-enter hero-enter-delay-2">
           <div>
-            <p className="font-medium text-[#242620] tracking-[-0.02em] leading-[1.42] text-[clamp(20px,1.75vw,27px)] m-0">
+            <p className="font-medium text-[var(--color-ink)] tracking-[-0.02em] leading-[1.45] text-[clamp(20px,1.75vw,27px)] m-0">
               I build AI products.
               <br />
               I also like making them{" "}
               <span className="relative inline-block px-1">
-                <em className="font-serif-editorial italic font-normal text-[1.16em]">
+                <em className="font-serif-editorial italic font-normal text-[1.15em]">
                   work
                 </em>
                 <svg
@@ -884,7 +967,7 @@ export function HeroSection({ onJump }: HeroSectionProps) {
             </p>
           </div>
 
-          <div className="text-[15px] text-[#6f7168] leading-[1.5] max-w-[32ch]">
+          <div className="text-[15px] text-[var(--color-ink-dim)] leading-[1.5] max-w-[30ch]">
             <HoverWord
               label="Clinical AI"
               cardTitle="NIROGI G-ONE AI"
@@ -920,7 +1003,7 @@ export function HeroSection({ onJump }: HeroSectionProps) {
 
       {/* Bottom Experiences Strip (.hero-context matching samay.css exactly) */}
       <div className="hero-context relative z-10 hero-enter hero-enter-delay-3">
-        <span className="text-[11px] uppercase tracking-[0.18em] text-[#6f7168] shrink-0">
+        <span className="text-[12px] uppercase tracking-[1.7px] text-[var(--color-ink-dim)] shrink-0">
           EXPERIENCES
         </span>
 
@@ -930,7 +1013,7 @@ export function HeroSection({ onJump }: HeroSectionProps) {
               <ExperienceEmblem index={idx} />
               <div className="flex flex-col leading-tight">
                 <span className="hero-org-name">{exp.name}</span>
-                <span className="text-[11px] text-[#6f7168] mt-1 tracking-wide">
+                <span className="text-[11px] text-[var(--color-ink-dim)] mt-1 tracking-wide">
                   {exp.badge}
                 </span>
               </div>

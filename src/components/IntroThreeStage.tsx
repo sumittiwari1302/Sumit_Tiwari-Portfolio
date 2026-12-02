@@ -10,6 +10,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface IntroThreeStageProps {
   onSkipToWork: () => void;
+  theme?: "light" | "dark";
 }
 
 const BEAT1_WORDS = [
@@ -29,7 +30,10 @@ const BEAT2_WORDS = [
   { text: "on.", dim: true },
 ];
 
-export function IntroThreeStage({ onSkipToWork }: IntroThreeStageProps) {
+export function IntroThreeStage({
+  onSkipToWork,
+  theme = "light",
+}: IntroThreeStageProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const beat1WrapRef = useRef<HTMLDivElement>(null);
@@ -43,6 +47,18 @@ export function IntroThreeStage({ onSkipToWork }: IntroThreeStageProps) {
 
   const scrollProgressRef = useRef(0);
   const pointerRef = useRef({ x: 0, y: 0 });
+  const themeRef = useRef<"light" | "dark">(theme);
+
+  useEffect(() => {
+    themeRef.current = theme;
+    const bg = bgRef.current;
+    if (!bg) return;
+    if (theme === "dark") {
+      bg.style.backgroundColor = "#141212";
+    } else if (scrollProgressRef.current < 0.8) {
+      bg.style.backgroundColor = "#f1f0eb";
+    }
+  }, [theme]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -135,11 +151,12 @@ export function IntroThreeStage({ onSkipToWork }: IntroThreeStageProps) {
           iris.style.transform = `translate(-50%, -50%) scale(${irisScale.toFixed(3)})`;
         }
 
-        // Background transitions cleanly from #f1f0eb to #141212 at the zoom climax
+        // Background transitions cleanly from active theme paper to #141212 at the zoom climax
         const mix = Math.max(0, Math.min(1, (p - 0.8) / 0.14));
-        const r = Math.round(241 + (20 - 241) * mix);
-        const g = Math.round(240 + (18 - 240) * mix);
-        const b = Math.round(235 + (18 - 235) * mix);
+        const isDarkTheme = themeRef.current === "dark";
+        const r = isDarkTheme ? 20 : Math.round(241 + (20 - 241) * mix);
+        const g = isDarkTheme ? 18 : Math.round(240 + (18 - 240) * mix);
+        const b = isDarkTheme ? 18 : Math.round(235 + (18 - 235) * mix);
         bg.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
 
         // Show SKIP TO WORK only during Beat 3 & hide cleanly before #work enters
@@ -149,7 +166,7 @@ export function IntroThreeStage({ onSkipToWork }: IntroThreeStageProps) {
           const skipOp = Math.min(skipIn, skipOut);
           skipLink.style.opacity = skipOp.toFixed(3);
           skipLink.style.pointerEvents = skipOp > 0.1 ? "auto" : "none";
-          skipLink.style.color = mix > 0.5 ? "#ffffff" : "#242620";
+          skipLink.style.color = isDarkTheme || mix > 0.5 ? "#ffffff" : "#242620";
         }
       },
     });
@@ -178,7 +195,7 @@ export function IntroThreeStage({ onSkipToWork }: IntroThreeStageProps) {
     >
       <div
         ref={bgRef}
-        style={{ backgroundColor: "#f1f0eb" }}
+        style={{ backgroundColor: theme === "dark" ? "#141212" : "#f1f0eb" }}
         className="sticky top-0 h-screen w-full overflow-hidden flex flex-col items-center justify-center px-6 sm:px-14"
       >
         {/* Beat 1: welcome to my work section. (word-by-word sharpen) */}
@@ -187,7 +204,7 @@ export function IntroThreeStage({ onSkipToWork }: IntroThreeStageProps) {
           style={{ opacity: 1 }}
           className="absolute inset-0 flex items-center justify-center pointer-events-none text-center px-6"
         >
-          <p className="text-[clamp(52px,8vw,132px)] font-semibold tracking-[-0.035em] text-[#242620] leading-[1.06]">
+          <p className="text-[clamp(52px,8vw,132px)] font-semibold tracking-[-0.035em] text-[var(--color-ink)] leading-[1.06]">
             {BEAT1_WORDS.map((w, idx) => (
               <React.Fragment key={w.text}>
                 {w.breakBefore && <br />}
@@ -214,7 +231,7 @@ export function IntroThreeStage({ onSkipToWork }: IntroThreeStageProps) {
           style={{ opacity: 0 }}
           className="absolute inset-0 flex items-center justify-center pointer-events-none text-center px-6"
         >
-          <p className="text-[clamp(52px,8vw,132px)] font-semibold tracking-[-0.035em] text-[#242620] leading-[1.06]">
+          <p className="text-[clamp(52px,8vw,132px)] font-semibold tracking-[-0.035em] text-[var(--color-ink)] leading-[1.06]">
             {BEAT2_WORDS.map((w, idx) => (
               <React.Fragment key={w.text}>
                 {w.breakBefore && <br />}
@@ -224,7 +241,7 @@ export function IntroThreeStage({ onSkipToWork }: IntroThreeStageProps) {
                   }}
                   style={{ opacity: 0.25 }}
                   className={`inline-block ${
-                    w.dim ? "text-[#6f7168]" : "text-[#242620]"
+                    w.dim ? "text-[var(--color-ink-dim)]" : "text-[var(--color-ink)]"
                   }`}
                 >
                   {w.text}
