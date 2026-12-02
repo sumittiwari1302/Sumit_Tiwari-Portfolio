@@ -234,6 +234,7 @@ body {
   inset: 0;
   z-index: 3;
   pointer-events: none;
+  letter-spacing: normal;
   --cat-fur: #efd4b8;
   --cat-patch: #f3a985;
 }
@@ -293,17 +294,18 @@ body {
   z-index: 30;
   font-family: var(--font-hand), cursive;
   font-weight: 600;
+  letter-spacing: 0.015em;
   line-height: 1.1;
   white-space: nowrap;
   color: var(--color-accent-ink);
-  background: color-mix(in srgb, var(--color-paper) 92%, transparent);
+  background: color-mix(in srgb, var(--color-paper) 94%, transparent);
   border: 1px solid var(--color-line);
   border-radius: 999px;
-  padding: 4px 12px;
-  box-shadow: 0 6px 18px rgba(36, 38, 32, 0.12);
+  padding: 5px 13px;
+  box-shadow: 0 6px 18px rgba(36, 38, 32, 0.14);
   pointer-events: none;
   transform-origin: center bottom;
-  translate: -50% calc(-100% - 6px);
+  translate: -50% calc(-100% - 8px);
   animation: 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards cat-says;
 }
 

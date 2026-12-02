@@ -839,7 +839,7 @@ export function HeroSection({
             </div>
 
             <h1
-              className="hero-name relative z-[2] font-semibold text-[var(--color-ink)] select-none leading-[0.80] flex items-baseline w-max mt-[0.12em] -ml-[0.04em]"
+              className="hero-name relative z-[2] font-semibold text-[var(--color-ink)] select-none leading-[0.80] flex items-baseline w-max mt-[0.20em] -ml-[0.04em]"
               style={{
                 fontSize: "clamp(120px, 16.5vw, 300px)",
                 letterSpacing: "-0.035em",
