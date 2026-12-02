@@ -1,0 +1,872 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  SNIPPET_CATEGORIES,
+  SnippetCategory,
+  UI_SNIPPETS,
+  UiSnippet,
+} from "@/data/portfolio";
+import { soundEngine } from "@/lib/sound";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  CloseIcon,
+} from "./GeometricIcons";
+
+gsap.registerPlugin(ScrollTrigger);
+
+function SnippetVisual({ kind }: { kind: UiSnippet["kind"] }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 360 210"
+      className="w-full h-full"
+      fill="none"
+    >
+      <rect width="360" height="210" fill="#e7e5dd" />
+      <rect
+        x="18"
+        y="16"
+        width="324"
+        height="178"
+        rx="8"
+        fill="#f1f0eb"
+        stroke="#d3d3c8"
+      />
+
+      {kind === "nirogi-card" && (
+        <>
+          <rect x="34" y="32" width="112" height="20" rx="4" fill="#242620" />
+          <text
+            x="44"
+            y="45"
+            fill="#f1f0eb"
+            fontSize="9"
+            fontFamily="sans-serif"
+            fontWeight="600"
+          >
+            HANDOVER CARD
+          </text>
+          <text
+            x="34"
+            y="74"
+            fill="#242620"
+            fontSize="13"
+            fontFamily="sans-serif"
+            fontWeight="700"
+          >
+            Dr. Summary · Visit #409
+          </text>
+          <line x1="34" y1="86" x2="326" y2="86" stroke="#d3d3c8" />
+          <rect x="34" y="98" width="210" height="10" rx="2" fill="#242620" fillOpacity="0.2" />
+          <rect x="34" y="116" width="170" height="10" rx="2" fill="#242620" fillOpacity="0.13" />
+          <rect x="34" y="144" width="110" height="28" rx="4" fill="#242620" />
+          <text x="48" y="162" fill="#f1f0eb" fontSize="10" fontFamily="sans-serif">
+            Print Summary
+          </text>
+        </>
+      )}
+
+      {kind === "vitals-stream" && (
+        <>
+          <text
+            x="34"
+            y="46"
+            fill="#242620"
+            fontSize="12"
+            fontFamily="sans-serif"
+            fontWeight="700"
+          >
+            Drizzle Triage Schema · Intake
+          </text>
+          <rect
+            x="34"
+            y="60"
+            width="292"
+            height="32"
+            rx="4"
+            fill="#ffffff"
+            stroke="#d3d3c8"
+          />
+          <text x="46" y="80" fill="#242620" fontSize="10" fontFamily="monospace">
+            BP: 142/92 mmHg · HR: 112 bpm
+          </text>
+          <rect
+            x="34"
+            y="100"
+            width="292"
+            height="32"
+            rx="4"
+            fill="#b53c1f"
+            fillOpacity="0.12"
+            stroke="#b53c1f"
+          />
+          <text
+            x="46"
+            y="120"
+            fill="#b53c1f"
+            fontSize="10"
+            fontFamily="sans-serif"
+            fontWeight="600"
+          >
+            Red Flag Parsed → Priority Queue #1
+          </text>
+          <rect
+            x="34"
+            y="140"
+            width="292"
+            height="32"
+            rx="4"
+            fill="#ffffff"
+            stroke="#d3d3c8"
+          />
+          <text x="46" y="160" fill="#6f7168" fontSize="10" fontFamily="monospace">
+            PostgreSQL Committed · 18ms
+          </text>
+        </>
+      )}
+
+      {kind === "leapx-ui" && (
+        <>
+          <text
+            x="34"
+            y="46"
+            fill="#242620"
+            fontSize="12"
+            fontFamily="sans-serif"
+            fontWeight="700"
+          >
+            PW LeapX · Cohort Interface
+          </text>
+          <rect x="34" y="62" width="138" height="110" rx="6" fill="#ffffff" stroke="#d3d3c8" />
+          <rect x="46" y="76" width="84" height="8" rx="3" fill="#242620" />
+          <rect x="46" y="94" width="110" height="8" rx="3" fill="#242620" fillOpacity="0.2" />
+          <rect x="46" y="112" width="96" height="8" rx="3" fill="#242620" fillOpacity="0.15" />
+          <rect x="46" y="140" width="76" height="20" rx="4" fill="#b53c1f" />
+          <text x="58" y="153" fill="#ffffff" fontSize="8.5" fontFamily="sans-serif" fontWeight="600">
+            OPEN LAB
+          </text>
+          <rect x="184" y="62" width="142" height="110" rx="6" fill="#1b1a18" />
+          <text x="198" y="86" fill="#e25531" fontSize="9.5" fontFamily="monospace">
+            STATE SYNC · 60FPS
+          </text>
+          <rect x="198" y="102" width="114" height="10" rx="4" fill="#ffffff" fillOpacity="0.15" />
+          <rect x="198" y="102" width="94" height="10" rx="4" fill="#e25531" />
+          <text x="198" y="148" fill="#ffffff" fontSize="10" fontFamily="sans-serif">
+            INP &lt; 40ms Verified
+          </text>
+        </>
+      )}
+
+      {kind === "rift-ctf" && (
+        <>
+          <rect x="26" y="24" width="308" height="162" rx="6" fill="#181615" />
+          <text x="40" y="46" fill="#ffffff" fontSize="10.5" fontFamily="monospace" fontWeight="700">
+            $ rift26-ctf --scoreboard
+          </text>
+          <text x="40" y="70" fill="#7ee787" fontSize="9.5" fontFamily="monospace">
+            ✓ Challenge pwn_03 Verified · +450 pts
+          </text>
+          <text x="40" y="90" fill="#7ee787" fontSize="9.5" fontFamily="monospace">
+            ✓ Web SQLi Sandbox Active · 48 Teams
+          </text>
+          <text x="40" y="110" fill="#e25531" fontSize="9.5" fontFamily="monospace">
+            • Campus Hackathon Latency: 22ms
+          </text>
+          <rect x="40" y="132" width="278" height="10" rx="5" fill="#2b2825" />
+          <rect x="40" y="132" width="256" height="10" rx="5" fill="#e25531" />
+          <text x="40" y="166" fill="#9d9a90" fontSize="9" fontFamily="monospace">
+            RIFT&apos;26 SECURITY &amp; SYSTEMS ARENA
+          </text>
+        </>
+      )}
+
+      {kind === "urgency-triage" && (
+        <>
+          <rect x="26" y="24" width="308" height="162" rx="6" fill="#1b1a18" />
+          <text
+            x="42"
+            y="48"
+            fill="#e25531"
+            fontSize="9.5"
+            fontFamily="monospace"
+            fontWeight="700"
+          >
+            GEMINI URGENCY PIPELINE · JSON
+          </text>
+          <rect x="42" y="62" width="130" height="48" rx="4" fill="#262421" stroke="#3a3632" />
+          <text x="52" y="80" fill="#ffffff" fontSize="9.5" fontFamily="monospace">
+            severity: HIGH
+          </text>
+          <text x="52" y="96" fill="#e25531" fontSize="9" fontFamily="monospace">
+            SpO2: 91% Flag
+          </text>
+          <rect x="184" y="62" width="134" height="48" rx="4" fill="#262421" stroke="#3a3632" />
+          <text x="194" y="80" fill="#ffffff" fontSize="9.5" fontFamily="monospace">
+            queue: PRIORITY_1
+          </text>
+          <text x="194" y="96" fill="#9a988e" fontSize="9" fontFamily="monospace">
+            latency: 310ms
+          </text>
+          <rect x="42" y="124" width="276" height="42" rx="4" fill="#2f221d" stroke="#e25531" />
+          <text x="54" y="149" fill="#ffffff" fontSize="10" fontFamily="sans-serif" fontWeight="600">
+            Immediate Clinical Review Triggered
+          </text>
+        </>
+      )}
+
+      {kind === "swastik-fare" && (
+        <>
+          <text
+            x="34"
+            y="46"
+            fill="#242620"
+            fontSize="12"
+            fontFamily="sans-serif"
+            fontWeight="700"
+          >
+            Places Route Fare Estimator
+          </text>
+          <rect
+            x="34"
+            y="60"
+            width="292"
+            height="30"
+            rx="4"
+            fill="#ffffff"
+            stroke="#d3d3c8"
+          />
+          <circle cx="48" cy="75" r="4" fill="#b53c1f" />
+          <text x="60" y="79" fill="#242620" fontSize="10" fontFamily="sans-serif">
+            Pune Station → Hinjewadi Phase 3 (21 km)
+          </text>
+          <rect
+            x="34"
+            y="102"
+            width="140"
+            height="68"
+            rx="5"
+            fill="#ffffff"
+            stroke="#d3d3c8"
+          />
+          <text x="46" y="124" fill="#6f7168" fontSize="9" fontFamily="monospace">
+            ESTIMATED FARE
+          </text>
+          <text
+            x="46"
+            y="148"
+            fill="#242620"
+            fontSize="18"
+            fontFamily="sans-serif"
+            fontWeight="700"
+          >
+            INR 480
+          </text>
+          <rect x="184" y="102" width="142" height="68" rx="5" fill="#242620" />
+          <text x="196" y="130" fill="#f1f0eb" fontSize="10.5" fontFamily="sans-serif">
+            Book Instant Cab
+          </text>
+          <text x="196" y="148" fill="#e25531" fontSize="9.5" fontFamily="monospace">
+            LIVE PLACES API
+          </text>
+        </>
+      )}
+
+      {kind === "invoice-pdf" && (
+        <>
+          <rect x="44" y="28" width="272" height="154" rx="5" fill="#ffffff" stroke="#d3d3c8" />
+          <text
+            x="60"
+            y="50"
+            fill="#242620"
+            fontSize="11.5"
+            fontFamily="sans-serif"
+            fontWeight="700"
+          >
+            TAX INVOICE · #SW-2041
+          </text>
+          <text x="250" y="50" fill="#b53c1f" fontSize="9" fontFamily="monospace" fontWeight="700">
+            PAID GST
+          </text>
+          <line x1="60" y1="62" x2="300" y2="62" stroke="#e7e5dd" />
+          <text x="60" y="82" fill="#6f7168" fontSize="9.5" fontFamily="sans-serif">
+            Sedan Base Tariff (80km)
+          </text>
+          <text x="256" y="82" fill="#242620" fontSize="9.5" fontFamily="monospace">
+            ₹1,840
+          </text>
+          <text x="60" y="102" fill="#6f7168" fontSize="9.5" fontFamily="sans-serif">
+            CGST (2.5%) + SGST (2.5%)
+          </text>
+          <text x="266" y="102" fill="#242620" fontSize="9.5" fontFamily="monospace">
+            ₹92
+          </text>
+          <line x1="60" y1="118" x2="300" y2="118" stroke="#d3d3c8" />
+          <text x="60" y="138" fill="#242620" fontSize="11" fontFamily="sans-serif" fontWeight="700">
+            Total Billed
+          </text>
+          <text x="252" y="138" fill="#242620" fontSize="11" fontFamily="monospace" fontWeight="700">
+            ₹1,932
+          </text>
+          <rect x="60" y="150" width="94" height="20" rx="4" fill="#242620" />
+          <text x="72" y="163" fill="#f1f0eb" fontSize="9" fontFamily="sans-serif">
+            Export PDF ↓
+          </text>
+        </>
+      )}
+
+      {kind === "ecsoc-prs" && (
+        <>
+          <text
+            x="34"
+            y="46"
+            fill="#242620"
+            fontSize="12"
+            fontFamily="sans-serif"
+            fontWeight="700"
+          >
+            98 Merged PRs · 35-Day Streak
+          </text>
+          {Array.from({ length: 35 }, (_, i) => {
+            const col = i % 10;
+            const row = Math.floor(i / 10);
+            const shade =
+              i % 4 === 0
+                ? "#b53c1f"
+                : i % 3 === 0
+                  ? "#e25531"
+                  : i % 2 === 0
+                    ? "#d8b4a6"
+                    : "#d8d5c9";
+            return (
+              <rect
+                key={i}
+                x={34 + col * 29}
+                y={62 + row * 24}
+                width="22"
+                height="16"
+                rx="3"
+                fill={shade}
+              />
+            );
+          })}
+          <text x="34" y="176" fill="#6f7168" fontSize="9.5" fontFamily="monospace">
+            ECSOC&apos;26 · RANK 46 / ~13,000 · 14 REPOS
+          </text>
+        </>
+      )}
+    </svg>
+  );
+}
+
+const SUMMIT_TITLE = "the work between the case studies.";
+
+export function SummitSnippetsSection() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const mountainWrapRef = useRef<HTMLDivElement>(null);
+  const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const subRef = useRef<HTMLParagraphElement>(null);
+  const pinsRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const pressedOutsideRef = useRef(false);
+  const savedScrollYRef = useRef(0);
+
+  const [selectedCategory, setSelectedCategory] =
+    useState<SnippetCategory>("All");
+  const [modalIndex, setModalIndex] = useState<number | null>(null);
+
+  const filtered =
+    selectedCategory === "All"
+      ? UI_SNIPPETS
+      : UI_SNIPPETS.filter((s) => s.category === selectedCategory);
+
+  const words = SUMMIT_TITLE.split(" ");
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    const applyStage = (stageProgress: number) => {
+      const daylight = Math.max(0, Math.min(1, stageProgress * 1.45));
+      const bgR = Math.round(20 + (241 - 20) * daylight);
+      const bgG = Math.round(18 + (240 - 18) * daylight);
+      const bgB = Math.round(18 + (235 - 18) * daylight);
+      const crest = Math.max(0, Math.min(1, stageProgress * 1.15));
+
+      el.style.setProperty("--stage", stageProgress.toFixed(4));
+      el.style.setProperty("--crest", crest.toFixed(3));
+      el.style.backgroundColor = `rgb(${bgR}, ${bgG}, ${bgB})`;
+
+      if (mountainWrapRef.current) {
+        mountainWrapRef.current.style.transform = `translateY(${((1 - crest) * 64).toFixed(1)}px) scale(${(1.03 - crest * 0.03).toFixed(4)})`;
+      }
+      if (pinsRef.current) {
+        const pinsOp = Math.max(0, Math.min(1, (stageProgress - 0.35) / 0.28));
+        pinsRef.current.style.opacity = pinsOp.toFixed(3);
+      }
+      if (subRef.current) {
+        const subOp = Math.max(0, Math.min(1, (stageProgress - 0.14) / 0.25));
+        subRef.current.style.opacity = subOp.toFixed(3);
+        subRef.current.style.color =
+          daylight > 0.45 ? "#6f7168" : "rgba(255,255,255,0.65)";
+      }
+
+      const textProgress = Math.max(
+        0,
+        Math.min(1, (stageProgress - 0.02) / 0.5),
+      );
+      wordRefs.current.forEach((span, idx) => {
+        if (!span) return;
+        const start = (idx / Math.max(1, wordRefs.current.length)) * 0.65;
+        const local = Math.max(0, Math.min(1, (textProgress - start) / 0.35));
+        const opacity = 0.16 + local * 0.84;
+        const blur = (1 - local) * 5;
+        const translateY = (1 - local) * 0.15;
+
+        span.style.opacity = opacity.toFixed(3);
+        span.style.filter =
+          blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "none";
+        span.style.transform =
+          translateY > 0.002
+            ? `translateY(${translateY.toFixed(3)}em)`
+            : "none";
+
+        if (span.dataset.italic !== "true") {
+          span.style.color = daylight > 0.45 ? "#242620" : "#ffffff";
+        }
+      });
+    };
+
+    if (prefersReduced) {
+      applyStage(1);
+      return;
+    }
+
+    applyStage(0);
+    const trigger = ScrollTrigger.create({
+      trigger: el,
+      start: "top top",
+      end: "bottom bottom",
+      refreshPriority: 1,
+      scrub: true,
+      onUpdate: (self) => applyStage(self.progress),
+    });
+
+    return () => {
+      trigger.kill();
+    };
+  }, []);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (modalIndex !== null && !dialog.open) {
+      savedScrollYRef.current = window.scrollY;
+      dialog.showModal();
+    } else if (modalIndex === null && dialog.open) {
+      dialog.close();
+    }
+  }, [modalIndex]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const handleClose = () => {
+      const y = savedScrollYRef.current;
+      dialog.returnValue = "";
+      setModalIndex(null);
+      window.requestAnimationFrame(() => {
+        if (Math.abs(window.scrollY - y) > 24) {
+          window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
+        }
+      });
+    };
+
+    const handleKey = (e: KeyboardEvent) => {
+      if (modalIndex === null) return;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        soundEngine.play("click");
+        setModalIndex((prev) =>
+          prev === null ? null : (prev + 1) % filtered.length,
+        );
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        soundEngine.play("click");
+        setModalIndex((prev) =>
+          prev === null ? null : (prev - 1 + filtered.length) % filtered.length,
+        );
+      }
+    };
+
+    dialog.addEventListener("close", handleClose);
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      dialog.removeEventListener("close", handleClose);
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [modalIndex, filtered.length]);
+
+  const handleTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    idx: number,
+  ) => {
+    let next = idx;
+    if (e.key === "ArrowRight") next = (idx + 1) % SNIPPET_CATEGORIES.length;
+    else if (e.key === "ArrowLeft")
+      next =
+        (idx - 1 + SNIPPET_CATEGORIES.length) % SNIPPET_CATEGORIES.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = SNIPPET_CATEGORIES.length - 1;
+    else return;
+
+    e.preventDefault();
+    soundEngine.play("tab");
+    setSelectedCategory(SNIPPET_CATEGORIES[next]);
+    setModalIndex(null);
+    const tabs =
+      e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+        '[role="tab"]',
+      );
+    tabs?.[next]?.focus();
+  };
+
+  const activeSnippet =
+    modalIndex !== null ? (filtered[modalIndex] ?? null) : null;
+
+  const isPointOutsideDialog = (e: React.PointerEvent<HTMLDialogElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return (
+      e.clientX < rect.left ||
+      e.clientX > rect.right ||
+      e.clientY < rect.top ||
+      e.clientY > rect.bottom
+    );
+  };
+
+  return (
+    <section
+      id="summit"
+      aria-label="Summit arrival and UI snippets"
+      className="summit paper-grain bg-[#f1f0eb] text-[#242620]"
+    >
+      {/* Centered Sticky Mountain Summit Arrival Stage with Pointer Spotlight & Daylight Veil */}
+      <div
+        ref={stageRef}
+        onPointerMove={(e) => {
+          if (e.pointerType !== "mouse") return;
+          const el = stageRef.current;
+          if (!el) return;
+          const rect = el.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+          const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+          el.style.setProperty("--mx", `${x.toFixed(2)}%`);
+          el.style.setProperty("--my", `${y.toFixed(2)}%`);
+          el.style.setProperty("--lit", "1");
+        }}
+        onPointerLeave={() => stageRef.current?.style.setProperty("--lit", "0")}
+        style={{ backgroundColor: "#141212" }}
+        className="summit-arrival-stage relative h-[180vh]"
+      >
+        <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between pt-20 sm:pt-24">
+          {/* Interactive Pointer Spotlight & Daylight Sky Gradient matching samaymaurya.com */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 transition-opacity duration-500 z-10"
+            style={{
+              background:
+                "radial-gradient(38vw 38vw at var(--mx, 50%) var(--my, 40%), rgba(241,240,235,0.09), rgba(241,240,235,0) 68%)",
+              opacity: "var(--lit, 0)",
+            }}
+          />
+          {/* Centered Summit Headline + Small Muted Subtitle */}
+          <div className="mx-auto max-w-4xl w-full px-6 sm:px-14 relative z-20 text-center">
+            <h2 className="font-semibold text-4xl sm:text-6xl lg:text-[74px] leading-[1.06] tracking-[-0.03em]">
+              {words.map((word, idx) => {
+                const clean = word.replace(/[.,]/g, "").toLowerCase();
+                const isItalic = clean === "case" || clean === "studies";
+                const breakAfter = clean === "between";
+
+                return (
+                  <React.Fragment key={`${word}-${idx}`}>
+                    <span
+                      ref={(node) => {
+                        wordRefs.current[idx] = node;
+                      }}
+                      data-italic={isItalic ? "true" : "false"}
+                      className={`summit-word blur-lift-word ${isItalic
+                        ? "font-serif-editorial italic text-[#e25531]"
+                        : ""
+                        }`}
+                      style={{
+                        color: isItalic ? "#e25531" : "#ffffff",
+                        opacity: 0.16,
+                        filter: "blur(5px)",
+                        transform: "translateY(0.15em)",
+                      }}
+                    >
+                      {word}
+                    </span>
+                    {breakAfter ? <br /> : idx < words.length - 1 ? " " : ""}
+                  </React.Fragment>
+                );
+              })}
+            </h2>
+
+            <p
+              ref={subRef}
+              style={{ opacity: 0.25 }}
+              className="mt-4 text-sm sm:text-base tracking-wide transition-colors"
+            >
+              screens, interactions &amp; little experiments.
+            </p>
+          </div>
+
+          {/* Photorealistic Monochrome Himalayan Peak Rising with Orange Summit Pins */}
+          <div className="relative flex-1 min-h-[260px] w-full pointer-events-none flex items-end justify-center">
+            <div
+              ref={mountainWrapRef}
+              className="relative w-full h-full max-h-[56vh] overflow-hidden will-change-transform"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/summit-mountains.jpg"
+                alt=""
+                className="w-full h-full object-cover object-top mix-blend-normal opacity-95"
+              />
+              {/* Soft paper-mist gradient fading mountain skirt cleanly into #f1f0eb */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#f1f0eb] via-[#f1f0eb]/70 to-transparent"
+              />
+            </div>
+
+            {/* 4 Orange Summit Dots + Vertical Leader Lines matching samaymaurya.com */}
+            <div
+              ref={pinsRef}
+              style={{ opacity: 0 }}
+              className="absolute inset-x-0 bottom-10 sm:bottom-14 mx-auto max-w-4xl px-10 grid grid-cols-4 gap-4 text-center z-20"
+            >
+              {["AI & RAG", "FULL-STACK", "OPEN SOURCE", "SHIPPED BY ME"].map(
+                (label, i) => (
+                  <div key={label} className="flex flex-col items-center gap-1.5">
+                    <span className="ck-pulse w-2.5 h-2.5 rounded-full bg-[#e25531] ring-4 ring-[#e25531]/20" />
+                    <span
+                      className="w-px bg-[#e25531]/70"
+                      style={{ height: `${24 + (i % 2) * 14}px` }}
+                    />
+                    <span className="text-[9.5px] uppercase tracking-[0.18em] font-semibold text-[#242620] bg-[#f1f0eb]/85 px-2 py-0.5 rounded-full">
+                      {label}
+                    </span>
+                  </div>
+                ),
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 02 / UI SNIPPETS Gallery */}
+      <div className="mx-auto max-w-[1440px] px-6 sm:px-16 lg:px-20 pt-10 pb-20 sm:pb-28">
+        <div className="pt-8 border-t border-[#d3d3c8] flex flex-col gap-6">
+          <div>
+            <p className="font-serif-editorial text-xs uppercase tracking-[1.7px] text-[#6f7168]">
+              02 / UI SNIPPETS — DIFFERENT SCREENS. SAME CRAFT.
+            </p>
+            <h2 className="mt-2 font-serif-editorial text-3xl sm:text-5xl font-normal tracking-tight text-[#242620]">
+              little pieces of UI,{" "}
+              <span className="italic text-[#b53c1f]">
+                across AI, web &amp; systems.
+              </span>
+            </h2>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="UI snippet categories"
+            className="flex items-center gap-2 overflow-x-auto pb-1"
+          >
+            {SNIPPET_CATEGORIES.map((category, idx) => {
+              const selected = selectedCategory === category;
+              const count =
+                category === "All"
+                  ? UI_SNIPPETS.length
+                  : UI_SNIPPETS.filter((s) => s.category === category).length;
+
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  id={`snippet-tab-${idx}`}
+                  aria-selected={selected}
+                  tabIndex={selected ? 0 : -1}
+                  data-testid={`snippet-filter-${category}`}
+                  onClick={() => {
+                    soundEngine.play("tab");
+                    setSelectedCategory(category);
+                    setModalIndex(null);
+                  }}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                  className={`shrink-0 px-3.5 py-2 rounded-full border text-xs font-medium transition-colors ${selected
+                    ? "border-[#242620] bg-[#242620] text-[#f1f0eb]"
+                    : "border-[#d3d3c8] bg-transparent text-[#242620] hover:border-[#242620]"
+                    }`}
+                >
+                  {category} <span className="opacity-65">{count}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div
+          role="tabpanel"
+          aria-labelledby={`snippet-tab-${SNIPPET_CATEGORIES.indexOf(selectedCategory)}`}
+          className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+        >
+          {filtered.map((snip, idx) => (
+            <button
+              key={snip.id}
+              type="button"
+              data-testid={`open-snippet-${snip.id}`}
+              onClick={() => {
+                soundEngine.play("lift");
+                setModalIndex(idx);
+              }}
+              style={{ boxShadow: "var(--shadow-2)" }}
+              className="group text-left rounded-[9px] bg-[#faf9f4] p-3 flex flex-col gap-3 hover:-translate-y-1.5 hover:border-[#242620] hover:shadow-[var(--shadow-3)] border border-[#d3d3c8] transition-all duration-200 cursor-pointer"
+            >
+              <div className="w-full aspect-[16/10] rounded-[6px] overflow-hidden border border-[#d3d3c8] relative">
+                <SnippetVisual kind={snip.kind} />
+                <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute top-2 right-2 px-2 py-0.5 rounded-full bg-[#242620] text-[#f1f0eb] text-[10px] font-medium">
+                  View ↗
+                </span>
+              </div>
+              <div className="px-1 pb-1">
+                <div className="text-[10px] uppercase tracking-[0.14em] text-[#b53c1f] font-medium">
+                  {snip.label}
+                </div>
+                <div className="text-base font-semibold text-[#242620] mt-0.5 group-hover:text-[#b53c1f] transition-colors">
+                  {snip.title}
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Native <dialog> Lightbox Modal (compact height so Previous/Next never clip) */}
+      <dialog
+        ref={dialogRef}
+        aria-labelledby="snippet-dialog-title"
+        onPointerDown={(e) => {
+          pressedOutsideRef.current = isPointOutsideDialog(e);
+        }}
+        onPointerUp={(e) => {
+          if (pressedOutsideRef.current && isPointOutsideDialog(e)) {
+            soundEngine.play("close");
+            dialogRef.current?.close();
+          }
+          pressedOutsideRef.current = false;
+        }}
+        className="m-auto w-[min(92vw,700px)] max-h-[88vh] rounded-[14.4px] border border-[#2a2a2a] bg-[#141212] text-white p-0 overflow-y-auto"
+      >
+        {activeSnippet && (
+          <div className="p-5 sm:p-6 flex flex-col gap-4">
+            <div className="flex items-start justify-between gap-4 border-b border-[#2a2a2a] pb-3.5">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.16em] text-[#e25531]">
+                  {activeSnippet.category} · 0{(modalIndex ?? 0) + 1} / 0
+                  {filtered.length}
+                </p>
+                <h1
+                  id="snippet-dialog-title"
+                  className="text-xl sm:text-2xl font-semibold text-white mt-0.5"
+                >
+                  {activeSnippet.title}
+                </h1>
+              </div>
+
+              <button
+                type="button"
+                autoFocus
+                data-testid="close-snippet-dialog"
+                aria-label="Close"
+                onClick={() => {
+                  soundEngine.play("close");
+                  dialogRef.current?.close();
+                }}
+                className="p-2 rounded-full border border-[#2a2a2a] text-white hover:border-[#e25531] hover:text-[#e25531]"
+              >
+                <CloseIcon />
+              </button>
+            </div>
+
+            <div className="w-full max-h-[300px] aspect-[16/9] rounded-[9px] overflow-hidden border border-[#2a2a2a]">
+              <SnippetVisual kind={activeSnippet.kind} />
+            </div>
+
+            <p className="text-sm text-[rgba(255,255,255,0.75)] leading-relaxed">
+              {activeSnippet.description}
+            </p>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#2a2a2a]">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.play("click");
+                    setModalIndex((prev) =>
+                      prev === null
+                        ? null
+                        : (prev - 1 + filtered.length) % filtered.length,
+                    );
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#2a2a2a] text-xs font-medium hover:border-[#e25531]"
+                >
+                  <ArrowLeftIcon />
+                  <span>Previous</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.play("click");
+                    setModalIndex((prev) =>
+                      prev === null ? null : (prev + 1) % filtered.length,
+                    );
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#2a2a2a] text-xs font-medium hover:border-[#e25531]"
+                >
+                  <span>Next</span>
+                  <ArrowRightIcon />
+                </button>
+              </div>
+
+              {activeSnippet.liveUrl && (
+                <a
+                  href={activeSnippet.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#e25531] text-white text-xs font-medium hover:bg-[#b53c1f]"
+                >
+                  <span>Visit live</span>
+                  <ArrowUpRightIcon />
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+      </dialog>
+    </section>
+  );
+}
