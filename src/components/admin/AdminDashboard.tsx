@@ -2,6 +2,12 @@
 
 import React, { useState } from "react";
 import { useAdminData } from "@/context/AdminContext";
+import {
+  type FeaturedProject,
+  type MoreWorkItem,
+  type UiSnippet,
+  type ContextTab,
+} from "@/data/portfolio";
 
 function Section({
   title,
@@ -72,11 +78,70 @@ function Textarea({
   );
 }
 
-export function AdminDashboard() {
-  const { data, setField, logout, resetData, isAuthenticated } =
-    useAdminData();
+function ActionButtons({
+  onAdd,
+  onDelete,
+  index,
+}: {
+  onAdd: () => void;
+  onDelete: (i: number) => void;
+  index: number;
+}) {
+  return (
+    <div className="flex items-end gap-2 mt-2">
+      <button
+        type="button"
+        onClick={onAdd}
+        className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-md border border-[var(--color-line)] bg-[#e25531]/10 text-[#e25531] text-xs font-semibold hover:bg-[#e25531]/20 transition-colors"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="w-3 h-3"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        Add New
+      </button>
+      <button
+        type="button"
+        onClick={() => onDelete(index)}
+        className="px-3 py-2 rounded-md border border-red/50 bg-red/10 text-red text-xs font-semibold hover:bg-red/20 transition-colors"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="w-3 h-3"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        </svg>
+        Delete
+      </button>
+    </div>
+  );
+}
 
-  // Locked until password is entered
+export function AdminDashboard() {
+  const {
+    data,
+    setField,
+    logout,
+    resetData,
+    isAuthenticated,
+  } = useAdminData();
+
   if (!isAuthenticated) return null;
 
   const [activeSection, setActiveSection] = useState<string>("site");
@@ -219,7 +284,7 @@ export function AdminDashboard() {
             {data.featuredWork.map((item, i) => (
               <div
                 key={item.id}
-                className="rounded-md border border-[var(--color-line)] p-4 mb-3 bg-[var(--color-card)]"
+                className="rounded-md border border-[var(--color-line)] p-4 mb-3 bg-[var(--color-card)] space-y-2"
               >
                 <Input
                   label="Title"
@@ -284,6 +349,34 @@ export function AdminDashboard() {
                     setField("featuredWork", next);
                   }}
                 />
+                <ActionButtons
+                  onAdd={() => {
+                    const blank: FeaturedProject = {
+                      id: `featured-${Date.now()}`,
+                      title: "",
+                      meta: "",
+                      org: "",
+                      headlineLead: "",
+                      headlineItalic: "",
+                      headlineTail: "",
+                      subcopy: "",
+                      stack: [],
+                      accentBg: "#1a1918",
+                      visualKind: "sarvottam",
+                      coverImage: "",
+                      repoUrl: "",
+                      href: "",
+                      hrefLabel: "Visit live site",
+                    };
+                    setField("featuredWork", [...data.featuredWork, blank]);
+                  }}
+                  onDelete={(idx) => {
+                    const next = [...data.featuredWork];
+                    next.splice(idx, 1);
+                    setField("featuredWork", next);
+                  }}
+                  index={i}
+                />
               </div>
             ))}
           </Section>
@@ -292,7 +385,10 @@ export function AdminDashboard() {
         {activeSection === "more" && (
           <Section title="More Work Links">
             {data.moreWork.map((item, i) => (
-              <div key={item.title} className="mb-4 space-y-2">
+              <div
+                key={item.title + i}
+                className="mb-4 space-y-2 rounded-md border border-[var(--color-line)] p-3 bg-[var(--color-card)]"
+              >
                 <Input
                   label={`Title ${i + 1}`}
                   value={item.title}
@@ -320,6 +416,41 @@ export function AdminDashboard() {
                     setField("moreWork", next);
                   }}
                 />
+                <Input
+                  label="Repo URL"
+                  value={item.repoUrl}
+                  onChange={(v) => {
+                    const next = [...data.moreWork];
+                    next[i] = { ...next[i], repoUrl: v };
+                    setField("moreWork", next);
+                  }}
+                />
+                <Input
+                  label="Live URL"
+                  value={item.liveUrl ?? ""}
+                  onChange={(v) => {
+                    const next = [...data.moreWork];
+                    next[i] = { ...next[i], liveUrl: v || undefined };
+                    setField("moreWork", next);
+                  }}
+                />
+                <ActionButtons
+                  onAdd={() => {
+                    const blank: MoreWorkItem = {
+                      title: "",
+                      meta: "",
+                      repoUrl: "",
+                      href: "",
+                    };
+                    setField("moreWork", [...data.moreWork, blank]);
+                  }}
+                  onDelete={(idx) => {
+                    const next = [...data.moreWork];
+                    next.splice(idx, 1);
+                    setField("moreWork", next);
+                  }}
+                  index={i}
+                />
               </div>
             ))}
           </Section>
@@ -328,7 +459,10 @@ export function AdminDashboard() {
         {activeSection === "snippets" && (
           <Section title="UI Snippets">
             {data.snippets.map((snip, i) => (
-              <div key={snip.id} className="mb-4 rounded-md border border-[var(--color-line)] p-3 bg-[var(--color-card)] space-y-2">
+              <div
+                key={snip.id}
+                className="mb-4 rounded-md border border-[var(--color-line)] p-3 bg-[var(--color-card)] space-y-2"
+              >
                 <Input
                   label={`Title ${i + 1}`}
                   value={snip.title}
@@ -347,6 +481,15 @@ export function AdminDashboard() {
                     setField("snippets", next);
                   }}
                 />
+                <Input
+                  label="Category"
+                  value={snip.category}
+                  onChange={(v) => {
+                    const next = [...data.snippets];
+                    next[i] = { ...next[i], category: v as UiSnippet["category"] };
+                    setField("snippets", next);
+                  }}
+                />
                 <Textarea
                   label="Description"
                   value={snip.description}
@@ -356,6 +499,52 @@ export function AdminDashboard() {
                     setField("snippets", next);
                   }}
                 />
+                <Input
+                  label="Kind"
+                  value={snip.kind}
+                  onChange={(v) => {
+                    const next = [...data.snippets];
+                    next[i] = { ...next[i], kind: v as UiSnippet["kind"] };
+                    setField("snippets", next);
+                  }}
+                />
+                <Input
+                  label="Live URL"
+                  value={snip.liveUrl ?? ""}
+                  onChange={(v) => {
+                    const next = [...data.snippets];
+                    next[i] = { ...next[i], liveUrl: v || undefined };
+                    setField("snippets", next);
+                  }}
+                />
+                <Input
+                  label="Repo URL"
+                  value={snip.repoUrl ?? ""}
+                  onChange={(v) => {
+                    const next = [...data.snippets];
+                    next[i] = { ...next[i], repoUrl: v || undefined };
+                    setField("snippets", next);
+                  }}
+                />
+                <ActionButtons
+                  onAdd={() => {
+                    const blank: UiSnippet = {
+                      id: `snip-${Date.now()}`,
+                      title: "",
+                      category: "Full-Stack",
+                      label: "",
+                      description: "",
+                      kind: "nirogi-card",
+                    };
+                    setField("snippets", [...data.snippets, blank]);
+                  }}
+                  onDelete={(idx) => {
+                    const next = [...data.snippets];
+                    next.splice(idx, 1);
+                    setField("snippets", next);
+                  }}
+                  index={i}
+                />
               </div>
             ))}
           </Section>
@@ -364,7 +553,10 @@ export function AdminDashboard() {
         {activeSection === "journeys" && (
           <Section title="Journeys">
             {data.journeys.map((j, i) => (
-              <div key={j.id} className="mb-4 space-y-2">
+              <div
+                key={j.id}
+                className="mb-4 space-y-2 rounded-md border border-[var(--color-line)] p-3 bg-[var(--color-card)]"
+              >
                 <Input
                   label="Year"
                   value={j.year}
@@ -401,6 +593,24 @@ export function AdminDashboard() {
                     setField("journeys", next);
                   }}
                 />
+                <ActionButtons
+                  onAdd={() => {
+                    const blank = {
+                      id: `journey-${Date.now()}`,
+                      year: "",
+                      title: "",
+                      subtitle: "",
+                      caption: "",
+                    };
+                    setField("journeys", [...data.journeys, blank]);
+                  }}
+                  onDelete={(idx) => {
+                    const next = [...data.journeys];
+                    next.splice(idx, 1);
+                    setField("journeys", next);
+                  }}
+                  index={i}
+                />
               </div>
             ))}
           </Section>
@@ -409,7 +619,10 @@ export function AdminDashboard() {
         {activeSection === "worklog" && (
           <Section title="Work Log Entries">
             {data.workLog.map((w, i) => (
-              <div key={w.num} className="mb-4 rounded-md border border-[var(--color-line)] p-3 bg-[var(--color-card)] space-y-2">
+              <div
+                key={w.num}
+                className="mb-4 rounded-md border border-[var(--color-line)] p-3 bg-[var(--color-card)] space-y-2"
+              >
                 <Input
                   label="Num"
                   value={w.num}
@@ -455,6 +668,24 @@ export function AdminDashboard() {
                     setField("workLog", next);
                   }}
                 />
+                <ActionButtons
+                  onAdd={() => {
+                    const blank = {
+                      num: "",
+                      org: "",
+                      role: "",
+                      badge: "",
+                      summary: "",
+                    };
+                    setField("workLog", [...data.workLog, blank]);
+                  }}
+                  onDelete={(idx) => {
+                    const next = [...data.workLog];
+                    next.splice(idx, 1);
+                    setField("workLog", next);
+                  }}
+                  index={i}
+                />
               </div>
             ))}
           </Section>
@@ -463,7 +694,10 @@ export function AdminDashboard() {
         {activeSection === "gallery" && (
           <Section title="Gallery Moments">
             {data.gallery.map((g, i) => (
-              <div key={g.id} className="mb-4 space-y-2">
+              <div
+                key={g.id}
+                className="mb-4 space-y-2 rounded-md border border-[var(--color-line)] p-3 bg-[var(--color-card)]"
+              >
                 <Input
                   label="Title"
                   value={g.title}
@@ -482,6 +716,22 @@ export function AdminDashboard() {
                     setField("gallery", next);
                   }}
                 />
+                <ActionButtons
+                  onAdd={() => {
+                    const blank = {
+                      id: `gallery-${Date.now()}`,
+                      title: "",
+                      tag: "",
+                    };
+                    setField("gallery", [...data.gallery, blank]);
+                  }}
+                  onDelete={(idx) => {
+                    const next = [...data.gallery];
+                    next.splice(idx, 1);
+                    setField("gallery", next);
+                  }}
+                  index={i}
+                />
               </div>
             ))}
           </Section>
@@ -490,7 +740,10 @@ export function AdminDashboard() {
         {activeSection === "playlist" && (
           <Section title="Playlist Tracks">
             {data.playlist.map((p, i) => (
-              <div key={p.title} className="mb-4 space-y-2">
+              <div
+                key={p.title}
+                className="mb-4 space-y-2 rounded-md border border-[var(--color-line)] p-3 bg-[var(--color-card)]"
+              >
                 <Input
                   label="Title"
                   value={p.title}
@@ -518,6 +771,32 @@ export function AdminDashboard() {
                     setField("playlist", next);
                   }}
                 />
+                <Input
+                  label="Freq"
+                  value={String(p.freq)}
+                  onChange={(v) => {
+                    const next = [...data.playlist];
+                    next[i] = { ...next[i], freq: Number(v) || 0 };
+                    setField("playlist", next);
+                  }}
+                />
+                <ActionButtons
+                  onAdd={() => {
+                    const blank = {
+                      title: "",
+                      artist: "",
+                      duration: "",
+                      freq: 440,
+                    };
+                    setField("playlist", [...data.playlist, blank]);
+                  }}
+                  onDelete={(idx) => {
+                    const next = [...data.playlist];
+                    next.splice(idx, 1);
+                    setField("playlist", next);
+                  }}
+                  index={i}
+                />
               </div>
             ))}
           </Section>
@@ -526,7 +805,10 @@ export function AdminDashboard() {
         {activeSection === "context" && (
           <Section title="Context / Decorative Tabs">
             {data.contextTabs.map((t, i) => (
-              <div key={t.id} className="mb-4 space-y-2">
+              <div
+                key={t.id}
+                className="mb-4 space-y-2 rounded-md border border-[var(--color-line)] p-3 bg-[var(--color-card)]"
+              >
                 <Input
                   label="Label"
                   value={t.label}
@@ -544,6 +826,22 @@ export function AdminDashboard() {
                     next[i] = { ...next[i], note: v };
                     setField("contextTabs", next);
                   }}
+                />
+                <ActionButtons
+                  onAdd={() => {
+                    const blank: ContextTab = {
+                      id: `tab-${Date.now()}`,
+                      label: "",
+                      note: "",
+                    };
+                    setField("contextTabs", [...data.contextTabs, blank]);
+                  }}
+                  onDelete={(idx) => {
+                    const next = [...data.contextTabs];
+                    next.splice(idx, 1);
+                    setField("contextTabs", next);
+                  }}
+                  index={i}
                 />
               </div>
             ))}
