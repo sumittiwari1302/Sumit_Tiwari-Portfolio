@@ -134,10 +134,24 @@ export function FeaturedWorkRail({
         ref={pinRef}
         className="w-full md:h-screen flex flex-col justify-between py-6 md:py-7 overflow-hidden"
       >
-        <div className="mx-auto max-w-[1440px] w-full px-6 sm:px-16 lg:px-20 flex items-center justify-between gap-4">
-          <h2 className="font-serif-editorial text-xs uppercase tracking-[1.7px] text-[rgba(255,255,255,0.45)]">
-            01 / FEATURED WORK
-          </h2>
+        <div className="mx-auto max-w-[1440px] w-full px-6 sm:px-16 lg:px-20 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 lg:gap-8 mb-2 lg:mb-0 border-b border-[#2a2a2a] pb-6 lg:pb-0">
+          <div className="flex items-center gap-3">
+            <span className="font-serif-editorial text-xs uppercase tracking-[1.7px] text-[#e25531]">
+              01
+            </span>
+            <h2 className="font-serif-editorial text-xs sm:text-sm uppercase tracking-[1.7px] text-[rgba(255,255,255,0.7)] font-medium">
+              FEATURED WORK
+            </h2>
+          </div>
+          <div className="hidden lg:flex items-center gap-3 text-[rgba(255,255,255,0.35)]">
+            <span className="text-[10px] uppercase tracking-[0.16em] font-medium">
+              SELECTED PROJECTS
+            </span>
+            <span className="w-px h-4 bg-[#3a3a38]" />
+            <span className="text-[11px] font-medium text-white">
+              {FEATURED_WORK.length} works
+            </span>
+          </div>
         </div>
 
         <div
