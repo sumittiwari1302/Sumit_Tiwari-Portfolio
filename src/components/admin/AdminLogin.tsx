@@ -2,28 +2,32 @@
 
 import React, { useState } from "react";
 import { useAdminData } from "@/context/AdminContext";
+import { ADMIN_PASSWORD } from "@/lib/admin";
 import { useRouter, usePathname } from "next/navigation";
 
 export function AdminLogin() {
-  const { login } = useAdminData();
+  const { login, isAuthenticated } = useAdminData();
   const router = useRouter();
   const pathname = usePathname();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isUnlocking, setIsUnlocking] = useState(false);
 
+  // Already unlocked — hide the login card
+  if (isAuthenticated) return null;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setIsUnlocking(true);
     login(password);
-    if (password === "Sumit@1302") {
+    if (password === ADMIN_PASSWORD) {
       setTimeout(() => {
         router.push(pathname.replace("/login", "") || "/cms");
-      }, 400);
+      }, 500);
     } else {
       setIsUnlocking(false);
-      setError("Incorrect password. Try Sumit@1302");
+      setError("Incorrect password. Try the default hint below.");
     }
   };
 
@@ -96,9 +100,17 @@ export function AdminLogin() {
           </button>
         </form>
 
-        <p className="mt-8 text-[10px] text-[var(--color-ink-dim)] text-center uppercase tracking-[0.16em]">
-          Default password: <span className="font-mono text-[var(--color-ink)]">Sumit@1302</span>
-        </p>
+        <div className="mt-8 pt-6 border-t border-[var(--color-line)] rounded-[20px] bg-[var(--color-paper-soft)] p-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-dim)] mb-1">
+            Access hint
+          </p>
+          <p className="text-sm font-mono text-[var(--color-ink)] break-all">
+            {ADMIN_PASSWORD}
+          </p>
+          <p className="text-[10px] text-[var(--color-ink-dim)] mt-1 uppercase tracking-[0.12em]">
+            Enter the code above to unlock the CMS editor.
+          </p>
+        </div>
       </div>
     </div>
   );

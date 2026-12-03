@@ -73,7 +73,11 @@ function Textarea({
 }
 
 export function AdminDashboard() {
-  const { data, setField, logout, resetData } = useAdminData();
+  const { data, setField, logout, resetData, isAuthenticated } =
+    useAdminData();
+
+  // Locked until password is entered
+  if (!isAuthenticated) return null;
 
   const [activeSection, setActiveSection] = useState<string>("site");
 
