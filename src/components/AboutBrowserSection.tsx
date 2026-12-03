@@ -5,12 +5,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   DECORATIVE_BROWSER_TABS,
-  GALLERY_MOMENTS,
-  JOURNEYS_DATA,
-  PLAYLIST_TRACKS,
-  SOCIAL_LINKS,
-  WORK_LOG_ENTRIES,
 } from "@/data/portfolio";
+import { useAdminData } from "@/context/AdminContext";
 import { soundEngine } from "@/lib/sound";
 import {
   ArrowLeftIcon,
@@ -55,16 +51,17 @@ const GALLERY_IMAGE_PATHS: Record<string, string> = {
 };
 
 export function AboutBrowserSection() {
+  const { data } = useAdminData();
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const windowCardRef = useRef<HTMLDivElement>(null);
   const lastAutoBucketRef = useRef<number>(-1);
   const [openDecoIds, setOpenDecoIds] = useState<string[]>(
-    DECORATIVE_BROWSER_TABS.map((t) => t.id),
+    data.contextTabs.map((t) => t.id),
   );
   const [activeTab, setActiveTab] = useState<BrowserTabId>("about");
   const [selectedJourneyId, setSelectedJourneyId] = useState(
-    JOURNEYS_DATA[0].id,
+    data.journeys[0].id,
   );
   const [trackIndex, setTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -206,8 +203,8 @@ export function AboutBrowserSection() {
   };
 
   const activeJourney =
-    JOURNEYS_DATA.find((j) => j.id === selectedJourneyId) ?? JOURNEYS_DATA[0];
-  const activeTrack = PLAYLIST_TRACKS[trackIndex] ?? PLAYLIST_TRACKS[0];
+    data.journeys.find((j) => j.id === selectedJourneyId) ?? data.journeys[0];
+  const activeTrack = data.playlist[trackIndex] ?? data.playlist[0];
 
   return (
     <section
@@ -486,7 +483,7 @@ export function AboutBrowserSection() {
                           where I&apos;ve been building.
                         </h3>
                         <a
-                          href={SOCIAL_LINKS.github}
+                          href={data.socialLinks.github}
                           target="_blank"
                           rel="noreferrer"
                           className="inline-flex items-center gap-1.5 text-xs font-medium text-[#b53c1f] hover:underline"
@@ -497,7 +494,7 @@ export function AboutBrowserSection() {
                       </div>
 
                       <ul className="divide-y divide-[#d3d3c8] border-y border-[#d3d3c8]">
-                        {WORK_LOG_ENTRIES.map((entry) => (
+                        {data.workLog.map((entry) => (
                           <li
                             key={entry.num}
                             className="py-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-start"
@@ -532,7 +529,7 @@ export function AboutBrowserSection() {
                       </h3>
 
                       <div className="flex flex-wrap gap-2">
-                        {JOURNEYS_DATA.map((j) => {
+                        {data.journeys.map((j) => {
                           const active = j.id === activeJourney.id;
                           return (
                             <button
@@ -621,8 +618,8 @@ export function AboutBrowserSection() {
                               soundEngine.play("click");
                               setTrackIndex(
                                 (i) =>
-                                  (i - 1 + PLAYLIST_TRACKS.length) %
-                                  PLAYLIST_TRACKS.length,
+                                  (i - 1 + data.playlist.length) %
+                                  data.playlist.length,
                               );
                               setTrackProgress(0);
                             }}
@@ -646,7 +643,7 @@ export function AboutBrowserSection() {
                             type="button"
                             onClick={() => {
                               soundEngine.play("click");
-                              setTrackIndex((i) => (i + 1) % PLAYLIST_TRACKS.length);
+                              setTrackIndex((i) => (i + 1) % data.playlist.length);
                               setTrackProgress(0);
                             }}
                             className="px-3 py-1.5 rounded-full border border-[#2a2a2a] text-xs hover:border-[#e25531]"
@@ -661,7 +658,7 @@ export function AboutBrowserSection() {
                           music is how I get into flow.
                         </h3>
                         <ul className="divide-y divide-[#d3d3c8] border-y border-[#d3d3c8]">
-                          {PLAYLIST_TRACKS.map((track, idx) => {
+                          {data.playlist.map((track, idx) => {
                             const active = idx === trackIndex;
                             return (
                               <li key={track.title}>
@@ -712,7 +709,7 @@ export function AboutBrowserSection() {
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {GALLERY_MOMENTS.map((item) => (
+                        {data.gallery.map((item) => (
                           <div
                             key={item.id}
                             className="rounded-xl border border-[#d3d3c8] bg-[#ffffff] p-2.5 flex flex-col gap-2.5 hover:-translate-y-1 hover:border-[#b53c1f] hover:shadow-[var(--shadow-2)] transition-all duration-200"

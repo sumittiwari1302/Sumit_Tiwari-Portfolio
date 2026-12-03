@@ -3,7 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { FEATURED_WORK, FeaturedProject, MORE_WORK } from "@/data/portfolio";
+import { type FeaturedProject } from "@/data/portfolio";
+import { useAdminData } from "@/context/AdminContext";
 import { ArrowRightIcon, ArrowUpRightIcon } from "./GeometricIcons";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -57,6 +58,7 @@ export function FeaturedWorkRail({
 }: {
   onSkipAhead: () => void;
 }) {
+  const { data } = useAdminData();
   const pinRef = useRef<HTMLDivElement>(null);
   const trackWrapRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -162,8 +164,8 @@ export function FeaturedWorkRail({
               SELECTED PROJECTS
             </span>
             <span className="w-px h-4 bg-[#3a3a38]" />
-            <span className="text-[11px] font-medium text-white">
-              {FEATURED_WORK.length} works
+              <span className="text-[11px] font-medium text-white">
+                {data.featuredWork.length} works
             </span>
           </div>
         </div>
@@ -177,7 +179,7 @@ export function FeaturedWorkRail({
             data-testid="work-rail-track"
             className={`flex ${isDesktop ? "flex-nowrap md:flex-row md:gap-12 w-full md:w-max will-change-transform pr-0 md:pr-20 items-center overflow-x-hidden scrollbar-hide" : "flex-col gap-6 w-full items-stretch"} will-change-transform`}
           >
-            {FEATURED_WORK.map((item) => (
+            {data.featuredWork.map((item) => (
               <article
                 key={item.id}
                 data-testid={`work-card-${item.id}`}
@@ -256,7 +258,7 @@ export function FeaturedWorkRail({
                 className="divide-y divide-[#2a2a2a]"
                 onPointerLeave={() => setHoveredMoreIdx(null)}
               >
-                {MORE_WORK.map((row, rIdx) => {
+                {data.moreWork.map((row, rIdx) => {
                   const isRowHovered = hoveredMoreIdx === rIdx;
                   return (
                     <li

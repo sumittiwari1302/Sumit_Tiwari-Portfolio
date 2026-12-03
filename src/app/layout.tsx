@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, Instrument_Serif, Caveat } from "next/font/google";
 import "./globals.css";
+import { AdminProvider } from "@/context/AdminContext";
 
 const dmSans = DM_Sans({
   variable: "--font-sans",
@@ -37,7 +38,9 @@ export default function RootLayout({
       lang="en"
       className={`${dmSans.variable} ${instrumentSerif.variable} ${caveat.variable}`}
     >
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <AdminProvider>{children}</AdminProvider>
+      </body>
     </html>
   );
 }

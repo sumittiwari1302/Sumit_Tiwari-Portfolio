@@ -1,19 +1,20 @@
 "use client";
 
 import React from "react";
-import { SOCIAL_LINKS } from "@/data/portfolio";
+import { useAdminData } from "@/context/AdminContext";
 import { BlurLiftText } from "./BlurLiftText";
 import { ArrowUpRightIcon } from "./GeometricIcons";
 
 export function OutroFooter() {
+  const { data } = useAdminData();
   return (
     <footer className="paper-grain bg-[var(--color-paper)] text-[var(--color-ink)] border-t border-[var(--color-line)]">
       {/* Full Centered Blur-Lift Outro + K2 Mountain Sketch matching samaymaurya.com */}
       <div className="mx-auto max-w-[1440px] px-6 sm:px-16 lg:px-20 pt-24 sm:pt-32 pb-16 flex flex-col items-center text-center">
         <div className="max-w-4xl">
           <BlurLiftText
-            text="that's all from my side. now back to shipping."
-            italicWord="shipping"
+            text={data.footer.outroText}
+            italicWord={data.footer.italicWord}
             italicClassName="text-[var(--color-accent-ink)]"
             className="font-semibold text-4xl sm:text-6xl lg:text-[84px] leading-[1.05] tracking-[-0.03em] text-[var(--color-ink)]"
           />
@@ -69,8 +70,7 @@ export function OutroFooter() {
               until next commit.
             </h2>
             <p className="text-sm text-[var(--color-ink-dim)] mt-4 max-w-md">
-              Building clinical AI systems, reliable full-stack applications,
-              and interactive interfaces from Pune, India.
+              {data.footer.aboutText}
             </p>
           </div>
 
@@ -84,7 +84,7 @@ export function OutroFooter() {
                 <ArrowUpRightIcon />
               </a>
               <a
-                href={SOCIAL_LINKS.github}
+                href={data.socialLinks.github}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[var(--color-line)] text-xs font-medium text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors"
@@ -93,7 +93,7 @@ export function OutroFooter() {
                 <ArrowUpRightIcon />
               </a>
               <a
-                href={SOCIAL_LINKS.linkedin}
+                href={data.socialLinks.linkedin}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[var(--color-line)] text-xs font-medium text-[var(--color-ink)] hover:border-[var(--color-ink)] transition-colors"
@@ -104,10 +104,10 @@ export function OutroFooter() {
             </div>
 
             <a
-              href={SOCIAL_LINKS.email}
+              href={data.socialLinks.email}
               className="font-serif-editorial italic text-2xl sm:text-3xl text-[var(--color-ink)] underline underline-offset-4 decoration-[var(--color-line)] hover:decoration-[var(--color-accent-ink)] hover:text-[var(--color-accent-ink)] transition-colors"
             >
-              sumittiwari1302@gmail.com
+              {data.footer.emailText}
             </a>
           </div>
         </div>
@@ -116,7 +116,7 @@ export function OutroFooter() {
       {/* Bottom Legal Baseline */}
       <div className="w-full border-t border-[var(--color-line)]">
         <div className="mx-auto max-w-[1440px] px-6 sm:px-16 lg:px-20 py-5 flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--color-ink-dim)]">
-          <span>© 2026 Sumit Tiwari · Pune, India</span>
+          <span>{data.footer.legal}</span>
           <span>B.Tech CS &amp; AI · Full-Stack &amp; Clinical AI</span>
         </div>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { SoundStyle } from "@/lib/sound";
 import { CloseIcon, SoundWaveIcon } from "./GeometricIcons";
 
@@ -31,6 +32,7 @@ export function HeaderNav({
   onChangeStyle,
   onPreviewSound,
 }: SoundControlsProps) {
+  const router = useRouter();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
@@ -246,6 +248,17 @@ export function HeaderNav({
                 <span>DARK</span>
               </>
             )}
+          </button>
+          <button
+            type="button"
+            onClick={() => router.push("/cms")}
+            className="w-[30px] h-[30px] rounded-full border border-[var(--color-line)] bg-[var(--color-paper)] text-[var(--color-ink-dim)] hover:text-[#e25531] hover:border-[#e25531] flex items-center justify-center transition-colors"
+            aria-label="Open admin CMS"
+          >
+            <svg aria-hidden="true" viewBox="0 0 16 16" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="1" y="1" width="14" height="14" rx="2" ry="2" />
+              <path d="M7 11H3M3 11V9M11 11H15M15 11V9" />
+            </svg>
           </button>
         </div>
       )}

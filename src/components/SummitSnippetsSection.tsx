@@ -4,11 +4,10 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
-  SNIPPET_CATEGORIES,
-  SnippetCategory,
-  UI_SNIPPETS,
-  UiSnippet,
+  type SnippetCategory,
+  type UiSnippet,
 } from "@/data/portfolio";
+import { useAdminData } from "@/context/AdminContext";
 import { soundEngine } from "@/lib/sound";
 import {
   ArrowLeftIcon,
@@ -370,6 +369,7 @@ export function SummitSnippetsSection({
 }: {
   theme?: "light" | "dark";
 }) {
+  const { data } = useAdminData();
   const stageRef = useRef<HTMLDivElement>(null);
   const mountainWrapRef = useRef<HTMLDivElement>(null);
   const farRidgeRef = useRef<HTMLDivElement>(null);
@@ -391,8 +391,8 @@ export function SummitSnippetsSection({
 
   const filtered =
     selectedCategory === "All"
-      ? UI_SNIPPETS
-      : UI_SNIPPETS.filter((s) => s.category === selectedCategory);
+      ? data.snippets
+      : data.snippets.filter((s) => s.category === selectedCategory);
 
   const words = SUMMIT_TITLE.split(" ");
 
@@ -558,17 +558,19 @@ export function SummitSnippetsSection({
     idx: number,
   ) => {
     let next = idx;
-    if (e.key === "ArrowRight") next = (idx + 1) % SNIPPET_CATEGORIES.length;
+    if (e.key === "ArrowRight")
+      next = (idx + 1) % data.snippetCategories.length;
     else if (e.key === "ArrowLeft")
       next =
-        (idx - 1 + SNIPPET_CATEGORIES.length) % SNIPPET_CATEGORIES.length;
+        (idx - 1 + data.snippetCategories.length) %
+        data.snippetCategories.length;
     else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = SNIPPET_CATEGORIES.length - 1;
+    else if (e.key === "End") next = data.snippetCategories.length - 1;
     else return;
 
     e.preventDefault();
     soundEngine.play("tab");
-    setSelectedCategory(SNIPPET_CATEGORIES[next]);
+    setSelectedCategory(data.snippetCategories[next]);
     setModalIndex(null);
     const tabs =
       e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
@@ -798,12 +800,13 @@ export function SummitSnippetsSection({
             aria-label="UI snippet categories"
             className="flex items-center gap-2 overflow-x-auto pb-1"
           >
-            {SNIPPET_CATEGORIES.map((category, idx) => {
+            {data.snippetCategories.map((category, idx) => {
               const selected = selectedCategory === category;
-              const count =
-                category === "All"
-                  ? UI_SNIPPETS.length
-                  : UI_SNIPPETS.filter((s) => s.category === category).length;
+                const count =
+                  category === "All"
+                    ? data.snippets.length
+                    : data.snippets.filter((s) => s.category === category)
+                        .length;
 
               return (
                 <button
@@ -834,7 +837,7 @@ export function SummitSnippetsSection({
 
         <div
           role="tabpanel"
-          aria-labelledby={`snippet-tab-${SNIPPET_CATEGORIES.indexOf(selectedCategory)}`}
+          aria-labelledby={`snippet-tab-${data.snippetCategories.indexOf(selectedCategory)}`}
           className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
         >
           {filtered.map((snip, idx) => (

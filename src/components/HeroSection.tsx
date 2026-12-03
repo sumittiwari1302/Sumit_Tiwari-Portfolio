@@ -8,12 +8,8 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  HERO_EXPERIENCES,
-  HERO_POLAROIDS,
-  PolaroidPhoto,
-  SOCIAL_LINKS,
-} from "@/data/portfolio";
+import { PolaroidPhoto, SOCIAL_LINKS } from "@/data/portfolio";
+import { useAdminData } from "@/context/AdminContext";
 import { soundEngine } from "@/lib/sound";
 import { DownloadIcon } from "./GeometricIcons";
 
@@ -632,6 +628,7 @@ export function HeroSection({
   theme,
   onToggleTheme,
 }: HeroSectionProps) {
+  const { data } = useAdminData();
   const [liftedId, setLiftedId] = useState<string | null>(null);
   const [hoveredPolaroidId, setHoveredPolaroidId] = useState<string | null>(null);
   const [isMobile, setIsMobile] = useState(false);
@@ -825,9 +822,9 @@ export function HeroSection({
       {/* Main Eyebrow + Hero Stage with Absolute Pinboard (.hero-eyebrow + .hero-stage) */}
       <div className="relative z-10 flex flex-col">
         <div className="pt-12 flex items-baseline justify-between gap-6 hero-enter">
-          <p className="text-[12px] uppercase tracking-[1.7px] font-medium text-[var(--color-ink)] m-0">
-            AI Systems &amp; Full-Stack Engineer
-          </p>
+            <p className="text-[12px] uppercase tracking-[1.7px] font-medium text-[var(--color-ink)] m-0">
+              {data.site.eyebrow}
+            </p>
         </div>
 
         <div className="hero-stage relative min-h-[360px] lg:min-h-[clamp(390px,30vw,510px)] pt-[22px] flex flex-col lg:block justify-between">
@@ -841,7 +838,7 @@ export function HeroSection({
                 className="font-serif-editorial italic text-[var(--color-ink)] leading-none tracking-[-0.02em] m-0"
                 style={{ fontSize: "clamp(54px, 5.6vw, 100px)" }}
               >
-                hey, I&apos;m
+                {data.site.nameLead}
               </p>
               <svg
                 aria-hidden="true"
@@ -866,7 +863,7 @@ export function HeroSection({
             >
               <span className="relative inline-block">
                 <span ref={wordmarkTextRef} className="inline-block">
-                  sumit
+                  {data.site.name}
                 </span>
                 <WordmarkCatLayer textRef={wordmarkTextRef} />
               </span>
@@ -899,7 +896,7 @@ export function HeroSection({
 
           {/* Right Absolute Overlap Pinboard (.hero-pinboard matching samaymaurya.com) */}
           <div className="hero-pinboard z-[4] hero-enter hero-enter-delay-1 relative mt-10 lg:mt-0 lg:absolute lg:top-[14%] lg:right-0 w-full max-w-[460px] lg:max-w-none lg:w-[clamp(400px,33vw,580px)] lg:aspect-[1.7] mx-auto lg:mx-0 lg:flex-nowrap flex flex-col gap-4 items-center">
-            {HERO_POLAROIDS.map((photo, index) => {
+            {data.polaroids.map((photo, index) => {
               const isLifted = liftedId === photo.id;
               const isHovered = hoveredPolaroidId === photo.id;
               const pos = polaroidPositions[index] ?? polaroidPositions[0];
@@ -985,12 +982,12 @@ export function HeroSection({
         <div className="hero-foot pt-[10px] pb-[36px] border-b border-[var(--color-line)] grid grid-cols-1 md:grid-cols-3 items-end gap-8 hero-enter hero-enter-delay-2">
           <div>
             <p className="font-medium text-[var(--color-ink)] tracking-[-0.02em] leading-[1.45] text-[clamp(20px,1.75vw,27px)] m-0">
-              I build AI products.
+              {data.site.statement}
               <br />
               I also like making them{" "}
               <span className="relative inline-block px-1">
                 <em className="font-serif-editorial italic font-normal text-[1.15em]">
-                  work
+                  {data.site.statementWork}
                 </em>
                 <svg
                   aria-hidden="true"
@@ -1052,7 +1049,7 @@ export function HeroSection({
         </span>
 
         <ul className="hero-orgs pb-10 sm:pb-0">
-          {HERO_EXPERIENCES.map((exp, idx) => (
+          {data.experiences.map((exp, idx) => (
             <li key={exp.name} className="hero-org">
               <ExperienceEmblem index={idx} />
               <div className="flex flex-col leading-tight">
