@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAdminData } from "@/context/AdminContext";
 import {
   type FeaturedProject,
@@ -18,9 +18,11 @@ function Section({
 }) {
   return (
     <section className="mb-8">
-      <h3 className="mb-3 font-serif-editorial text-xl font-semibold tracking-tight text-[var(--color-ink)]">
-        {title}
-      </h3>
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="font-serif-editorial text-xl font-semibold tracking-tight text-[var(--color-ink)]">
+          {title}
+        </h3>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
     </section>
   );
@@ -46,7 +48,7 @@ function Input({
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="px-3 py-2 rounded-md border border-[var(--color-line)] bg-[var(--color-paper-soft)] text-[var(--color-ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[#e25531]"
+        className="w-full px-3 py-2.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-soft)] text-[var(--color-ink)] text-sm placeholder-[var(--color-ink-dim)] focus:outline-none focus:ring-2 focus:ring-[#e25531] focus:border-[#e25531] transition-all"
       />
     </div>
   );
@@ -72,7 +74,7 @@ function Textarea({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         rows={rows}
-        className="px-3 py-2 rounded-md border border-[var(--color-line)] bg-[var(--color-paper-soft)] text-[var(--color-ink)] text-sm focus:outline-none focus:ring-2 focus:ring-[#e25531]"
+        className="w-full px-3 py-2.5 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-soft)] text-[var(--color-ink)] text-sm placeholder-[var(--color-ink-dim)] focus:outline-none focus:ring-2 focus:ring-[#e25531] focus:border-[#e25531] transition-all"
       />
     </div>
   );
@@ -88,16 +90,16 @@ function ActionButtons({
   index: number;
 }) {
   return (
-    <div className="flex items-end gap-2 mt-2">
+    <div className="flex items-end gap-2 mt-3">
       <button
         type="button"
         onClick={onAdd}
-        className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-md border border-[var(--color-line)] bg-[#e25531]/10 text-[#e25531] text-xs font-semibold hover:bg-[#e25531]/20 transition-colors"
+        className="flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-[var(--color-line)] bg-[#e25531]/10 text-[#e25531] text-xs font-semibold hover:bg-[#e25531]/20 transition-colors"
       >
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
-          className="w-3 h-3"
+          className="w-3.5 h-3.5"
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
@@ -107,17 +109,17 @@ function ActionButtons({
           <line x1="12" y1="5" x2="12" y2="19" />
           <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
-        Add New
+        <span>Add</span>
       </button>
       <button
         type="button"
         onClick={() => onDelete(index)}
-        className="px-3 py-2 rounded-md border border-red/50 bg-red/10 text-red text-xs font-semibold hover:bg-red/20 transition-colors"
+        className="px-3 py-2.5 rounded-xl border border-red/50 bg-red/10 text-red text-xs font-semibold hover:bg-red/20 transition-colors"
       >
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
-          className="w-3 h-3"
+          className="w-3.5 h-3.5"
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
@@ -127,8 +129,19 @@ function ActionButtons({
           <polyline points="3 6 5 6 21 6" />
           <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
         </svg>
-        Delete
       </button>
+    </div>
+  );
+}
+
+function CardItem({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-xl border border-[var(--color-line)] p-4 mb-3 bg-[var(--color-card)]">
+      {children}
     </div>
   );
 }
@@ -145,6 +158,15 @@ export function AdminDashboard() {
   if (!isAuthenticated) return null;
 
   const [activeSection, setActiveSection] = useState<string>("site");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    setIsMobile(window.innerWidth < 768);
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const sections: { id: string; label: string }[] = [
     { id: "site", label: "Hero / Site" },
@@ -162,20 +184,42 @@ export function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)]">
-      <nav className="fixed inset-y-0 left-0 w-80 border-r border-[var(--color-line)] bg-[var(--color-paper-soft)]/50 p-4 flex flex-col gap-1">
-        <div className="mb-4 flex items-center gap-2">
-          <span className="w-8 h-8 rounded-full bg-[#e25531] text-white flex items-center justify-center font-bold text-xs">
+      {/* Mobile Overlay */}
+      {isMobile && sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Sidebar Navigation */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-80 border-r border-[var(--color-line)] bg-[var(--color-paper-soft)]/60 p-4 flex flex-col gap-1 transform transition-transform duration-300 ease-in-out ${
+          isMobile
+            ? sidebarOpen
+              ? "translate-x-0"
+              : "-translate-x-full"
+            : "translate-x-0"
+        }`}
+      >
+        <div className="mb-6 flex items-center gap-2">
+          <span className="w-8 h-8 rounded-full bg-[#e25531] text-white flex items-center justify-center font-bold text-xs shadow-[0_0_0_8px_rgba(226,85,49,0.25)]">
             ADMIN
           </span>
-          <span className="font-serif-editorial text-lg font-semibold">CMS</span>
+          <span className="font-serif-editorial text-lg font-semibold tracking-tight">
+            CMS
+          </span>
         </div>
         {sections.map((s) => (
           <button
             key={s.id}
-            onClick={() => setActiveSection(s.id)}
-            className={`w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+            onClick={() => {
+              setActiveSection(s.id);
+              if (isMobile) setSidebarOpen(false);
+            }}
+            className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
               activeSection === s.id
-                ? "bg-[#e25531] text-white"
+                ? "bg-[#e25531] text-white shadow-[0_4px_12px_rgba(226,85,49,0.2)]"
                 : "text-[var(--color-ink-dim)] hover:bg-black/5 hover:text-[var(--color-ink)]"
             }`}
           >
@@ -185,107 +229,138 @@ export function AdminDashboard() {
         <div className="mt-auto pt-4 border-t border-[var(--color-line)]">
           <button
             onClick={() => resetData()}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-red hover:bg-red/5 transition-colors"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-red hover:bg-red/5 transition-colors"
           >
             Reset to Default
           </button>
           <button
             onClick={logout}
-            className="w-full mt-2 flex items-center justify-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-[var(--color-ink)] border border-[var(--color-line)] hover:bg-black/5 transition-colors"
+            className="w-full mt-2 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium text-[var(--color-ink)] border border-[var(--color-line)] hover:bg-black/5 transition-colors"
           >
             Logout
           </button>
         </div>
-      </nav>
+      </aside>
 
-      <div className="ml-80 p-8 max-w-5xl mx-auto">
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="font-serif-editorial text-2xl font-semibold tracking-tight">
-            Edit Portfolio Content
+      {/* Mobile Menu Toggle */}
+      {isMobile && (
+        <div className="fixed top-4 left-4 z-[60] flex items-center gap-2">
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="w-10 h-10 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper)] flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.1)]"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="w-5 h-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <h1 className="font-serif-editorial text-lg font-semibold tracking-tight hidden sm:block">
+            Portfolio CMS
           </h1>
-          <p className="text-sm text-[var(--color-ink-dim)]">
-            Changes save live to browser storage and update the portfolio instantly.
-          </p>
         </div>
+      )}
+
+      <div className={`ml-${isMobile ? 0 : 80} p-4 sm:p-6 max-w-full mx-auto`}>
+        {!isMobile && (
+          <div className="flex items-center justify-between mb-6">
+            <h1 className="font-serif-editorial text-2xl font-semibold tracking-tight">
+              Edit Portfolio Content
+            </h1>
+            <p className="text-sm text-[var(--color-ink-dim)]">
+              Changes save live and update the portfolio instantly.
+            </p>
+          </div>
+        )}
 
         {activeSection === "site" && (
           <Section title="Hero & Site Identity">
-            <Input
-              label="Eyebrow"
-              value={data.site.eyebrow}
-              onChange={(v) =>
-                setField("site", { ...data.site, eyebrow: v })
-              }
-            />
-            <Input
-              label="Name Lead"
-              value={data.site.nameLead}
-              onChange={(v) =>
-                setField("site", { ...data.site, nameLead: v })
-              }
-            />
-            <Input
-              label="Name"
-              value={data.site.name}
-              onChange={(v) => setField("site", { ...data.site, name: v })}
-            />
-            <Input
-              label="Statement"
-              value={data.site.statement}
-              onChange={(v) =>
-                setField("site", { ...data.site, statement: v })
-              }
-            />
-            <Input
-              label="Statement Work Word"
-              value={data.site.statementWork}
-              onChange={(v) =>
-                setField("site", { ...data.site, statementWork: v })
-              }
-            />
+            <CardItem>
+              <Input
+                label="Eyebrow"
+                value={data.site.eyebrow}
+                onChange={(v) =>
+                  setField("site", { ...data.site, eyebrow: v })
+                }
+              />
+              <Input
+                label="Name Lead"
+                value={data.site.nameLead}
+                onChange={(v) =>
+                  setField("site", { ...data.site, nameLead: v })
+                }
+              />
+              <Input
+                label="Name"
+                value={data.site.name}
+                onChange={(v) => setField("site", { ...data.site, name: v })}
+              />
+              <Input
+                label="Statement"
+                value={data.site.statement}
+                onChange={(v) =>
+                  setField("site", { ...data.site, statement: v })
+                }
+              />
+              <Input
+                label="Statement Work Word"
+                value={data.site.statementWork}
+                onChange={(v) =>
+                  setField("site", { ...data.site, statementWork: v })
+                }
+              />
+            </CardItem>
           </Section>
         )}
 
         {activeSection === "social" && (
           <Section title="Social Links">
-            <Input
-              label="GitHub URL"
-              value={data.socialLinks.github}
-              onChange={(v) =>
-                setField("socialLinks", { ...data.socialLinks, github: v })
-              }
-            />
-            <Input
-              label="LinkedIn URL"
-              value={data.socialLinks.linkedin}
-              onChange={(v) =>
-                setField("socialLinks", { ...data.socialLinks, linkedin: v })
-              }
-            />
-            <Input
-              label="Email (mailto)"
-              value={data.socialLinks.email}
-              onChange={(v) =>
-                setField("socialLinks", { ...data.socialLinks, email: v })
-              }
-            />
-            <Input
-              label="Swastik URL"
-              value={data.socialLinks.swastik}
-              onChange={(v) =>
-                setField("socialLinks", { ...data.socialLinks, swastik: v })
-              }
-            />
+            <CardItem>
+              <Input
+                label="GitHub URL"
+                value={data.socialLinks.github}
+                onChange={(v) =>
+                  setField("socialLinks", { ...data.socialLinks, github: v })
+                }
+              />
+              <Input
+                label="LinkedIn URL"
+                value={data.socialLinks.linkedin}
+                onChange={(v) =>
+                  setField("socialLinks", { ...data.socialLinks, linkedin: v })
+                }
+              />
+              <Input
+                label="Email (mailto)"
+                value={data.socialLinks.email}
+                onChange={(v) =>
+                  setField("socialLinks", { ...data.socialLinks, email: v })
+                }
+              />
+              <Input
+                label="Swastik URL"
+                value={data.socialLinks.swastik}
+                onChange={(v) =>
+                  setField("socialLinks", { ...data.socialLinks, swastik: v })
+                }
+              />
+            </CardItem>
           </Section>
         )}
 
         {activeSection === "featured" && (
           <Section title="Featured Work Projects">
             {data.featuredWork.map((item, i) => (
-              <div
-                key={item.id}
-                className="rounded-md border border-[var(--color-line)] p-4 mb-3 bg-[var(--color-card)] space-y-2"
-              >
+              <CardItem key={item.id}>
                 <Input
                   label="Title"
                   value={item.title}
@@ -349,6 +424,15 @@ export function AdminDashboard() {
                     setField("featuredWork", next);
                   }}
                 />
+                <Input
+                  label="Href Label"
+                  value={item.hrefLabel}
+                  onChange={(v) => {
+                    const next = [...data.featuredWork];
+                    next[i] = { ...next[i], hrefLabel: v };
+                    setField("featuredWork", next);
+                  }}
+                />
                 <ActionButtons
                   onAdd={() => {
                     const blank: FeaturedProject = {
@@ -377,7 +461,7 @@ export function AdminDashboard() {
                   }}
                   index={i}
                 />
-              </div>
+              </CardItem>
             ))}
           </Section>
         )}
@@ -385,10 +469,7 @@ export function AdminDashboard() {
         {activeSection === "more" && (
           <Section title="More Work Links">
             {data.moreWork.map((item, i) => (
-              <div
-                key={item.title + i}
-                className="mb-4 space-y-2 rounded-md border border-[var(--color-line)] p-3 bg-[var(--color-card)]"
-              >
+              <CardItem key={item.title + i}>
                 <Input
                   label={`Title ${i + 1}`}
                   value={item.title}
@@ -451,7 +532,7 @@ export function AdminDashboard() {
                   }}
                   index={i}
                 />
-              </div>
+              </CardItem>
             ))}
           </Section>
         )}
@@ -459,10 +540,7 @@ export function AdminDashboard() {
         {activeSection === "snippets" && (
           <Section title="UI Snippets">
             {data.snippets.map((snip, i) => (
-              <div
-                key={snip.id}
-                className="mb-4 rounded-md border border-[var(--color-line)] p-3 bg-[var(--color-card)] space-y-2"
-              >
+              <CardItem key={snip.id}>
                 <Input
                   label={`Title ${i + 1}`}
                   value={snip.title}
@@ -545,7 +623,7 @@ export function AdminDashboard() {
                   }}
                   index={i}
                 />
-              </div>
+              </CardItem>
             ))}
           </Section>
         )}
@@ -553,10 +631,7 @@ export function AdminDashboard() {
         {activeSection === "journeys" && (
           <Section title="Journeys">
             {data.journeys.map((j, i) => (
-              <div
-                key={j.id}
-                className="mb-4 space-y-2 rounded-md border border-[var(--color-line)] p-3 bg-[var(--color-card)]"
-              >
+              <CardItem key={j.id}>
                 <Input
                   label="Year"
                   value={j.year}
@@ -611,7 +686,7 @@ export function AdminDashboard() {
                   }}
                   index={i}
                 />
-              </div>
+              </CardItem>
             ))}
           </Section>
         )}
@@ -619,10 +694,7 @@ export function AdminDashboard() {
         {activeSection === "worklog" && (
           <Section title="Work Log Entries">
             {data.workLog.map((w, i) => (
-              <div
-                key={w.num}
-                className="mb-4 rounded-md border border-[var(--color-line)] p-3 bg-[var(--color-card)] space-y-2"
-              >
+              <CardItem key={w.num}>
                 <Input
                   label="Num"
                   value={w.num}
@@ -686,7 +758,7 @@ export function AdminDashboard() {
                   }}
                   index={i}
                 />
-              </div>
+              </CardItem>
             ))}
           </Section>
         )}
@@ -694,10 +766,7 @@ export function AdminDashboard() {
         {activeSection === "gallery" && (
           <Section title="Gallery Moments">
             {data.gallery.map((g, i) => (
-              <div
-                key={g.id}
-                className="mb-4 space-y-2 rounded-md border border-[var(--color-line)] p-3 bg-[var(--color-card)]"
-              >
+              <CardItem key={g.id}>
                 <Input
                   label="Title"
                   value={g.title}
@@ -732,7 +801,7 @@ export function AdminDashboard() {
                   }}
                   index={i}
                 />
-              </div>
+              </CardItem>
             ))}
           </Section>
         )}
@@ -740,10 +809,7 @@ export function AdminDashboard() {
         {activeSection === "playlist" && (
           <Section title="Playlist Tracks">
             {data.playlist.map((p, i) => (
-              <div
-                key={p.title}
-                className="mb-4 space-y-2 rounded-md border border-[var(--color-line)] p-3 bg-[var(--color-card)]"
-              >
+              <CardItem key={p.title}>
                 <Input
                   label="Title"
                   value={p.title}
@@ -797,7 +863,7 @@ export function AdminDashboard() {
                   }}
                   index={i}
                 />
-              </div>
+              </CardItem>
             ))}
           </Section>
         )}
@@ -805,10 +871,7 @@ export function AdminDashboard() {
         {activeSection === "context" && (
           <Section title="Context / Decorative Tabs">
             {data.contextTabs.map((t, i) => (
-              <div
-                key={t.id}
-                className="mb-4 space-y-2 rounded-md border border-[var(--color-line)] p-3 bg-[var(--color-card)]"
-              >
+              <CardItem key={t.id}>
                 <Input
                   label="Label"
                   value={t.label}
@@ -843,46 +906,48 @@ export function AdminDashboard() {
                   }}
                   index={i}
                 />
-              </div>
+              </CardItem>
             ))}
           </Section>
         )}
 
         {activeSection === "footer" && (
           <Section title="Footer">
-            <Input
-              label="Outro Text"
-              value={data.footer.outroText}
-              onChange={(v) =>
-                setField("footer", { ...data.footer, outroText: v })
+            <CardItem>
+              <Input
+                label="Outro Text"
+                value={data.footer.outroText}
+                onChange={(v) =>
+                  setField("footer", { ...data.footer, outroText: v })
               }
-            />
-            <Input
-              label="Italic Word"
-              value={data.footer.italicWord}
-              onChange={(v) =>
-                setField("footer", { ...data.footer, italicWord: v })
+              />
+              <Input
+                label="Italic Word"
+                value={data.footer.italicWord}
+                onChange={(v) =>
+                  setField("footer", { ...data.footer, italicWord: v })
               }
-            />
-            <Textarea
-              label="About Text"
-              value={data.footer.aboutText}
-              onChange={(v) =>
-                setField("footer", { ...data.footer, aboutText: v })
+              />
+              <Textarea
+                label="About Text"
+                value={data.footer.aboutText}
+                onChange={(v) =>
+                  setField("footer", { ...data.footer, aboutText: v })
               }
-            />
-            <Input
-              label="Legal"
-              value={data.footer.legal}
-              onChange={(v) => setField("footer", { ...data.footer, legal: v })}
-            />
-            <Input
-              label="Email Text"
-              value={data.footer.emailText}
-              onChange={(v) =>
-                setField("footer", { ...data.footer, emailText: v })
+              />
+              <Input
+                label="Legal"
+                value={data.footer.legal}
+                onChange={(v) => setField("footer", { ...data.footer, legal: v })}
+              />
+              <Input
+                label="Email Text"
+                value={data.footer.emailText}
+                onChange={(v) =>
+                  setField("footer", { ...data.footer, emailText: v })
               }
-            />
+              />
+            </CardItem>
           </Section>
         )}
       </div>
