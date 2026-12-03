@@ -22,7 +22,7 @@ function WorkCardVisual({ item }: { item: FeaturedProject }) {
         src={item.coverImage}
         alt={`${item.title} live UI preview`}
         loading="lazy"
-        className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+        className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02] max-h-[45vh] sm:max-h-[68vh]"
       />
       <div
         aria-hidden="true"
@@ -147,13 +147,13 @@ export function FeaturedWorkRail({
           <div
             ref={trackRef}
             data-testid="work-rail-track"
-            className="flex flex-col md:flex-row gap-8 md:gap-12 w-full md:w-max will-change-transform pr-0 md:pr-20 items-center"
+            className="flex flex-nowrap gap-8 md:flex-row md:gap-12 w-full md:w-max will-change-transform pr-0 md:pr-20 items-center overflow-x-auto scrollbar-hide"
           >
             {FEATURED_WORK.map((item) => (
               <article
                 key={item.id}
                 data-testid={`work-card-${item.id}`}
-                className="group work-card work-card--rail w-full md:w-[clamp(760px,71vw,1240px)] shrink-0 flex flex-col text-inherit"
+                className="group work-card work-card--rail w-full sm:w-full md:w-[clamp(720px,68vw,1180px)] shrink-0 flex flex-col text-inherit"
               >
                 <div className="work-card-header rounded-[14.4px] grid grid-cols-[minmax(0,1fr)_auto] justify-between items-start gap-4 px-4 py-3.5 mb-3 transition-colors duration-200 group-hover:bg-[#222]">
                   <div className="flex flex-col gap-2 min-w-0">

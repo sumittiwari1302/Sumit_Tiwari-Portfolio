@@ -612,7 +612,7 @@ export function SummitSnippetsSection({
         }}
         onPointerLeave={() => stageRef.current?.style.setProperty("--lit", "0")}
         style={{ backgroundColor: "#141212" }}
-        className="summit-arrival-stage relative h-[260svh]"
+        className="summit-arrival-stage relative h-[200svh] sm:h-[260svh] lg:h-[260svh]"
       >
         <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between pt-20 sm:pt-24">
           {/* Daylight Sky Gradient Veil + Sunrise Firstlight Glow */}

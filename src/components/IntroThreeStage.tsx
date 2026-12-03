@@ -191,7 +191,7 @@ export function IntroThreeStage({
     <section
       ref={sectionRef}
       aria-label="Intro to featured work"
-      className="intro relative h-[268svh]"
+      className="intro relative h-[120svh] lg:h-[268svh]"
     >
       <div
         ref={bgRef}

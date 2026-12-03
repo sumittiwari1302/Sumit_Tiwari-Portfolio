@@ -634,6 +634,7 @@ export function HeroSection({
 }: HeroSectionProps) {
   const [liftedId, setLiftedId] = useState<string | null>(null);
   const [hoveredPolaroidId, setHoveredPolaroidId] = useState<string | null>(null);
+  const [isMobile, setIsMobile] = useState(false);
   const wordmarkTextRef = useRef<HTMLSpanElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const mountainRef = useRef<HTMLDivElement>(null);
@@ -684,6 +685,13 @@ export function HeroSection({
       window.removeEventListener("blur", clearSpotlight);
       window.removeEventListener("scroll", clearSpotlight);
     };
+  }, []);
+
+  useEffect(() => {
+    const update = () => setIsMobile(window.innerWidth < 1024);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
   }, []);
 
   const togglePolaroid = (id: string) => {
@@ -890,7 +898,7 @@ export function HeroSection({
           </div>
 
           {/* Right Absolute Overlap Pinboard (.hero-pinboard matching samaymaurya.com) */}
-          <div className="hero-pinboard z-[4] hero-enter hero-enter-delay-1 relative mt-10 lg:mt-0 lg:absolute lg:top-[14%] lg:right-0 w-full max-w-[460px] lg:max-w-none lg:w-[clamp(400px,33vw,580px)] aspect-[1.7] mx-auto lg:mx-0">
+          <div className="hero-pinboard z-[4] hero-enter hero-enter-delay-1 relative mt-10 lg:mt-0 lg:absolute lg:top-[14%] lg:right-0 w-full max-w-[460px] lg:max-w-none lg:w-[clamp(400px,33vw,580px)] lg:aspect-[1.7] mx-auto lg:mx-0 lg:flex-nowrap flex flex-col gap-4 items-center">
             {HERO_POLAROIDS.map((photo, index) => {
               const isLifted = liftedId === photo.id;
               const isHovered = hoveredPolaroidId === photo.id;
@@ -901,21 +909,35 @@ export function HeroSection({
                   key={photo.id}
                   onMouseEnter={() => setHoveredPolaroidId(photo.id)}
                   onMouseLeave={() => setHoveredPolaroidId(null)}
-                  style={{
-                    top: pos.top,
-                    left: pos.left,
-                    right: pos.right,
-                    zIndex: isLifted ? 25 : isHovered ? 15 : index + 1,
-                    transform: isLifted
-                      ? "translateY(-22px) scale(1.14) rotate(0deg)"
-                      : isHovered
-                        ? `translateY(-8px) rotate(${pos.rot * 0.35}deg)`
-                        : `rotate(${pos.rot}deg)`,
-                    boxShadow: isLifted
-                      ? "rgba(36, 38, 32, 0.24) 0px 28px 50px, rgba(36, 38, 32, 0.06) 0px 0px 0px 1px"
-                      : "rgba(36, 38, 32, 0.12) 0px 12px 30px, rgba(36, 38, 32, 0.04) 0px 0px 0px 1px",
-                  }}
-                  className="hero-polaroid absolute w-[clamp(170px,13.5vw,238px)] bg-[#ffffff] p-[10px] pb-[14px] rounded-[2px] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+                  style={
+                    isMobile
+                      ? {
+                          zIndex: isLifted ? 25 : isHovered ? 15 : index + 1,
+                          transform: isLifted
+                            ? "translateY(-22px) scale(1.14) rotate(0deg)"
+                            : isHovered
+                              ? `translateY(-8px) rotate(${pos.rot * 0.35}deg)`
+                              : `rotate(${pos.rot}deg)`,
+                          boxShadow: isLifted
+                            ? "rgba(36, 38, 32, 0.24) 0px 28px 50px, rgba(36, 38, 32, 0.06) 0px 0px 0px 1px"
+                            : "rgba(36, 38, 32, 0.12) 0px 12px 30px, rgba(36, 38, 32, 0.04) 0px 0px 0px 1px",
+                        }
+                      : {
+                          top: pos.top,
+                          left: pos.left,
+                          right: pos.right,
+                          zIndex: isLifted ? 25 : isHovered ? 15 : index + 1,
+                          transform: isLifted
+                            ? "translateY(-22px) scale(1.14) rotate(0deg)"
+                            : isHovered
+                              ? `translateY(-8px) rotate(${pos.rot * 0.35}deg)`
+                              : `rotate(${pos.rot}deg)`,
+                          boxShadow: isLifted
+                            ? "rgba(36, 38, 32, 0.24) 0px 28px 50px, rgba(36, 38, 32, 0.06) 0px 0px 0px 1px"
+                            : "rgba(36, 38, 32, 0.12) 0px 12px 30px, rgba(36, 38, 32, 0.04) 0px 0px 0px 1px",
+                        }
+                  }
+                  className={`hero-polaroid relative lg:absolute w-[clamp(170px,13.5vw,238px)] bg-[#ffffff] p-[10px] pb-[14px] rounded-[2px] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]`}
                 >
                   <button
                     type="button"
