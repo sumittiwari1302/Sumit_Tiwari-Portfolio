@@ -472,7 +472,7 @@ export const GALLERY_MOMENTS = [
 
 export const SOCIAL_LINKS = {
   github: "https://github.com/sumittiwari1302",
-  linkedin: "https://www.linkedin.com/in/sumittiwari1302/",
-  email: "mailto:sumittiwari1302@gmail.com",
+  linkedin: "https://www.linkedin.com/in/sumit-tiwari-b18701380/",
+  email: "mailto:sumittiwari5258@gmail.com",
   swastik: "https://swastik-cab.vercel.app",
 };
