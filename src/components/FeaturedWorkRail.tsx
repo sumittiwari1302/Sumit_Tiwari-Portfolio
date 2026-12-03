@@ -15,14 +15,18 @@ function WorkCardVisual({ item }: { item: FeaturedProject }) {
       target="_blank"
       rel="noreferrer"
       aria-label={`${item.title} — open ${item.liveUrl ? "live deployment" : "GitHub repository"}`}
-      className="work-card-media relative block w-full aspect-[16/9] md:aspect-[1.82] max-h-[68vh] rounded-[14.4px] overflow-hidden bg-[#1a1918] ring-1 ring-white/10"
+      className="work-card-media relative block w-full aspect-[16/9] md:aspect-[1.82] max-h-[40vh] sm:max-h-[60vh] rounded-[14.4px] overflow-hidden bg-[#1a1918] ring-1 ring-white/10"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={item.coverImage}
         alt={`${item.title} live UI preview`}
         loading="lazy"
-        className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02] max-h-[45vh] sm:max-h-[68vh]"
+        className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+        onError={(e) => {
+          const target = e.target as HTMLImageElement;
+          target.src = "/images/work-nirogi.png";
+        }}
       />
       <div
         aria-hidden="true"
@@ -57,8 +61,18 @@ export function FeaturedWorkRail({
   const trackWrapRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [hoveredMoreIdx, setHoveredMoreIdx] = useState<number | null>(null);
+  const [isDesktop, setIsDesktop] = useState(false);
 
   useEffect(() => {
+    const update = () => setIsDesktop(window.innerWidth >= 768);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
+  useEffect(() => {
+    if (!isDesktop) return;
+
     const pinEl = pinRef.current;
     const trackWrapEl = trackWrapRef.current;
     const trackEl = trackRef.current;
@@ -122,7 +136,7 @@ export function FeaturedWorkRail({
     );
 
     return () => mm.revert();
-  }, []);
+  }, [isDesktop]);
 
   return (
     <section
@@ -156,18 +170,18 @@ export function FeaturedWorkRail({
 
         <div
           ref={trackWrapRef}
-          className="w-full px-6 sm:px-16 lg:px-20 py-2 flex-1 flex items-center min-h-0"
+          className="w-full px-6 sm:px-16 lg:px-20 py-2 flex-1 min-h-0"
         >
           <div
             ref={trackRef}
             data-testid="work-rail-track"
-            className="flex flex-nowrap gap-8 md:flex-row md:gap-12 w-full md:w-max will-change-transform pr-0 md:pr-20 items-center overflow-x-auto scrollbar-hide"
+            className={`flex ${isDesktop ? "flex-nowrap md:flex-row md:gap-12 w-full md:w-max will-change-transform pr-0 md:pr-20 items-center overflow-x-hidden scrollbar-hide" : "flex-col gap-6 w-full items-stretch"} will-change-transform`}
           >
             {FEATURED_WORK.map((item) => (
               <article
                 key={item.id}
                 data-testid={`work-card-${item.id}`}
-                className="group work-card work-card--rail w-full sm:w-full md:w-[clamp(720px,68vw,1180px)] shrink-0 flex flex-col text-inherit"
+                className={`group work-card work-card--rail shrink-0 flex flex-col text-inherit ${isDesktop ? "md:w-[clamp(720px,68vw,1180px)]" : "w-full"}`}
               >
                 <div className="work-card-header rounded-[14.4px] grid grid-cols-[minmax(0,1fr)_auto] justify-between items-start gap-4 px-4 py-3.5 mb-3 transition-colors duration-200 group-hover:bg-[#222]">
                   <div className="flex flex-col gap-2 min-w-0">
@@ -227,7 +241,7 @@ export function FeaturedWorkRail({
 
             <div
               data-testid="work-card-more"
-              className="work-card--rail w-full md:w-[clamp(760px,69vw,1040px)] shrink-0 rounded-[7.2px] bg-[#1b1a18] border border-[#2a2a2a] px-6 sm:px-8 py-5 sm:py-6 flex flex-col justify-between text-white"
+              className={`work-card--rail shrink-0 rounded-[7.2px] bg-[#1b1a18] border border-[#2a2a2a] px-6 sm:px-8 py-5 sm:py-6 flex flex-col justify-between text-white ${isDesktop ? "md:w-[clamp(760px,69vw,1040px)]" : "w-full"}`}
             >
               <div className="flex items-center justify-between border-b border-[#2a2a2a] pb-3.5 mb-1">
                 <h3 className="font-serif-editorial italic text-2xl sm:text-3xl text-white">

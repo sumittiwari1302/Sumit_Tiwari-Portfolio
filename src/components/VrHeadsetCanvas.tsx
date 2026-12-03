@@ -140,7 +140,7 @@ function WhiteVrHeadsetMesh({ scrollRef, pointerRef }: VrHeadsetCanvasProps) {
   useFrame((state, delta) => {
     const p = scrollRef.current;
     const ptr = pointerRef.current;
-    const t = state.clock.elapsedTime;
+    const t = state.clock.getElapsedTime();
     if (!rootRef.current) return;
 
     const spinT = Math.max(0, Math.min(1, (p - 0.42) / 0.36));
