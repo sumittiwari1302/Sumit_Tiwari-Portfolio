@@ -1,115 +1,128 @@
 "use client";
 
 import React, { useState } from "react";
+import { Lock, Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
 import { useAdminData } from "@/context/AdminContext";
-import { ADMIN_PASSWORD } from "@/lib/admin";
-import { useRouter, usePathname } from "next/navigation";
 
 export function AdminLogin() {
-  const { login, isAuthenticated } = useAdminData();
-  const router = useRouter();
-  const pathname = usePathname();
+  const { isAuthenticated, authLoading, login } = useAdminData();
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [isUnlocking, setIsUnlocking] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  // Already unlocked — hide the login card
-  if (isAuthenticated) return null;
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#0d0e11] text-zinc-400">
+        <div className="flex items-center gap-3 text-sm">
+          <div className="w-4 h-4 rounded-full border-2 border-zinc-600 border-t-white animate-spin" />
+          <span>Verifying session...</span>
+        </div>
+      </div>
+    );
+  }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  if (isAuthenticated) {
+    return null;
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
-    setIsUnlocking(true);
-    login(password);
-    if (password === ADMIN_PASSWORD) {
-      setTimeout(() => {
-        router.push(pathname.replace("/login", "") || "/cms");
-      }, 500);
-    } else {
-      setIsUnlocking(false);
-      setError("Incorrect password. Try the default hint below.");
+    if (!password.trim() || submitting) return;
+
+    setSubmitting(true);
+    setError(null);
+    const result = await login(password);
+    setSubmitting(false);
+
+    if (!result.ok) {
+      setError(result.error || "Invalid password");
+      setPassword("");
     }
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--color-paper)] text-[var(--color-ink)] px-6">
-      <div className="w-full max-w-md rounded-[24px] border border-[var(--color-line)] bg-[var(--color-paper)] p-10 shadow-[0_24px_60px_rgba(36,38,32,0.16)]">
-        <div className="mb-8 flex flex-col items-center gap-3">
-          <div className="w-14 h-14 rounded-2xl border border-[var(--color-line)] bg-[#e25531] text-white flex items-center justify-center font-bold text-xl shadow-[0_0_0_8px_rgba(226,85,49,0.25)]">
-            ADMIN
+    <div className="min-h-screen flex items-center justify-center bg-[#0d0e11] text-zinc-100 px-4">
+      <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-[#14161b] p-8 shadow-2xl">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-10 h-10 rounded-xl bg-[#ff5a36]/15 border border-[#ff5a36]/30 flex items-center justify-center text-[#ff5a36]">
+            <ShieldCheck className="w-5 h-5" />
           </div>
-          <h2 className="font-serif-editorial text-3xl font-semibold tracking-tight">
-            Portfolio CMS
-          </h2>
-          <p className="text-sm text-[var(--color-ink-dim)]">
-            Sign in to edit portfolio content live.
-          </p>
+          <div>
+            <h1 className="text-lg font-semibold tracking-tight text-white">
+              Portfolio CMS
+            </h1>
+            <p className="text-xs text-zinc-400">
+              Protected Admin Portal · Sumit Tiwari
+            </p>
+          </div>
         </div>
 
-        {error && (
-          <div className="mb-6 p-4 rounded-xl border border-red/50 bg-red/10 text-red text-sm flex items-center gap-2">
-            <span className="w-1 h-4 rounded-full bg-red" />
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="flex flex-col gap-2">
-            <label className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-dim)]">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label
+              htmlFor="cms-password"
+              className="block text-xs font-medium text-zinc-400 mb-1.5"
+            >
               Admin Password
             </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              disabled={isUnlocking}
-              className="w-full px-5 py-4 rounded-xl border border-[var(--color-line)] bg-[var(--color-paper-soft)] text-[var(--color-ink)] text-base placeholder-[var(--color-ink-dim)] focus:outline-none focus:ring-2 focus:ring-[#e25531] focus:border-[#e25531] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-              placeholder="••••••••"
-            />
+            <div className="relative">
+              <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                id="cms-password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter admin password"
+                autoFocus
+                required
+                className="w-full rounded-xl border border-zinc-800 bg-[#0d0e11] pl-10 pr-10 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-[#ff5a36] transition-colors"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+              >
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
+              </button>
+            </div>
           </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-400"
+            >
+              {error}
+            </div>
+          )}
 
           <button
             type="submit"
-            disabled={isUnlocking}
-            className="w-full flex items-center justify-center gap-2 px-5 py-4 rounded-xl bg-[#e25531] text-white font-semibold tracking-wider uppercase text-xs hover:bg-[#b53c1f] focus:outline-none focus:ring-2 focus:ring-[#e25531] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-[0_8px_24px_rgba(226,85,49,0.3)]"
+            disabled={submitting || !password.trim()}
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#ff5a36] hover:bg-[#ff6d4d] disabled:opacity-50 text-white font-medium py-2.5 text-sm transition-colors cursor-pointer"
           >
-            {isUnlocking ? (
-              <span className="flex items-center gap-2">
-                <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="21" y1="12" x2="3" y2="12" />
-                  <line x1="21" y1="6" x2="15.134" y2="1.378" />
-                  <line x1="21" y1="18" x2="8.866" y2="22.622" />
-                  <line x1="11" y1="21" x2="3" y2="3" />
-                  <line x1="3" y1="21" x2="21" y2="3" />
-                  <line x1="13" y1="3" x2="11" y2="21" />
-                  <line x1="19" y1="9" x2="5" y2="15" />
-                  <line x1="19" y1="15" x2="5" y2="9" />
-                </svg>
-                Unlocking…
-              </span>
+            {submitting ? (
+              <span>Signing in...</span>
             ) : (
-              <span className="flex items-center gap-2">
-                Unlock CMS
-                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 12h14" />
-                  <path d="M12 5l7 7-7 7" />
-                </svg>
-              </span>
+              <>
+                <span>Unlock CMS</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
             )}
           </button>
         </form>
 
-        <div className="mt-8 pt-6 border-t border-[var(--color-line)] rounded-[20px] bg-[var(--color-paper-soft)] p-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-ink-dim)] mb-1">
-            Access hint
-          </p>
-          <p className="text-sm font-mono text-[var(--color-ink)] break-all">
-            {ADMIN_PASSWORD}
-          </p>
-          <p className="text-[10px] text-[var(--color-ink-dim)] mt-1 uppercase tracking-[0.12em]">
-            Enter the code above to unlock the CMS editor.
-          </p>
+        <div className="mt-6 pt-5 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-500">
+          <span>HttpOnly Session · Rate Limited</span>
+          <a href="/" className="text-zinc-400 hover:text-white transition-colors">
+            ← Back to Portfolio
+          </a>
         </div>
       </div>
     </div>

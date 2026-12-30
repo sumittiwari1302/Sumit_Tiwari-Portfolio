@@ -13,11 +13,33 @@ import { IntroThreeStage } from "./IntroThreeStage";
 import { FeaturedWorkRail } from "./FeaturedWorkRail";
 import { SummitSnippetsSection } from "./SummitSnippetsSection";
 import { AboutBrowserSection } from "./AboutBrowserSection";
+import { DynamicExtendedSections } from "./DynamicExtendedSections";
 import { OutroFooter } from "./OutroFooter";
+import { useAdminData } from "@/context/AdminContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function PortfolioShell() {
+  const { data, isAuthenticated } = useAdminData();
+  const [isPreviewMode, setIsPreviewMode] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setIsPreviewMode(
+        new URLSearchParams(window.location.search).get("preview") === "1"
+      );
+    }
+  }, []);
+
+  useEffect(() => {
+    if (data.theme?.accentColor) {
+      document.documentElement.style.setProperty(
+        "--color-accent",
+        data.theme.accentColor
+      );
+    }
+  }, [data.theme]);
+
   const lenisRef = useRef<Lenis | null>(null);
   const [preloaderExiting, setPreloaderExiting] = useState(false);
   const [preloaderDone, setPreloaderDone] = useState(false);
@@ -223,7 +245,20 @@ export function PortfolioShell() {
         <FeaturedWorkRail onSkipAhead={() => handleJump("#summit")} />
         <SummitSnippetsSection theme={theme} />
         <AboutBrowserSection />
+        <DynamicExtendedSections />
       </main>
+
+      {isPreviewMode && isAuthenticated && (
+        <div className="fixed top-4 right-4 z-50 flex items-center gap-3 rounded-full bg-amber-500 text-black px-4 py-2 text-xs font-semibold shadow-lg">
+          <span>Live Preview (Draft)</span>
+          <a
+            href="/cms"
+            className="rounded-full bg-black text-white px-3 py-1 hover:opacity-85"
+          >
+            Back to CMS
+          </a>
+        </div>
+      )}
 
       <OutroFooter />
     </div>
