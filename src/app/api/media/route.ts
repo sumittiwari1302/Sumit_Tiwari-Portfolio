@@ -11,7 +11,10 @@ import {
   type MediaRecord,
 } from "@/lib/db";
 
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
+const UPLOAD_DIR =
+  process.env.VERCEL === "1"
+    ? "/tmp/sumit-portfolio-uploads"
+    : path.join(process.cwd(), "public", "uploads");
 const MAX_FILE_SIZE = 15 * 1024 * 1024; // 15MB
 const ALLOWED_MIME_PREFIXES = ["image/", "application/pdf", "video/"];
 
