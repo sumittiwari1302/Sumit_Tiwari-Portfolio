@@ -1,6 +1,7 @@
 import Database from "better-sqlite3";
 import fs from "fs";
 import path from "path";
+import Redis from "ioredis";
 import { Pool } from "pg";
 
 const DATA_DIR =
@@ -13,17 +14,33 @@ const POSTGRES_URL =
   process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
 const USE_POSTGRES = Boolean(POSTGRES_URL);
 
+const VALKEY_URL = process.env.VALKEY_URL || process.env.REDIS_URL || "";
+const USE_VALKEY = !USE_POSTGRES && Boolean(VALKEY_URL);
+
 const REDIS_URL =
   process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "";
 const REDIS_TOKEN =
   process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
-const USE_REDIS = !USE_POSTGRES && Boolean(REDIS_URL && REDIS_TOKEN);
+const USE_REDIS =
+  !USE_POSTGRES && !USE_VALKEY && Boolean(REDIS_URL && REDIS_TOKEN);
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || "";
 const GITHUB_REPO =
   process.env.GITHUB_REPO || "sumittiwari1302/Sumit_Tiwari-Portfolio";
 const GITHUB_BRANCH = process.env.GITHUB_BRANCH || "main";
-const USE_GITHUB = !USE_POSTGRES && !USE_REDIS && Boolean(GITHUB_TOKEN);
+const USE_GITHUB =
+  !USE_POSTGRES && !USE_VALKEY && !USE_REDIS && Boolean(GITHUB_TOKEN);
+
+let valkeyClient: Redis | null = null;
+function getValkeyClient(): Redis {
+  if (!valkeyClient) {
+    valkeyClient = new Redis(VALKEY_URL, {
+      maxRetriesPerRequest: 2,
+      enableReadyCheck: false,
+    });
+  }
+  return valkeyClient;
+}
 
 let pgPool: Pool | null = null;
 let pgInitialized = false;
@@ -187,6 +204,16 @@ export async function getCmsContent(
     return res.rows[0] ?? null;
   }
 
+  if (USE_VALKEY) {
+    const raw = await getValkeyClient().get(`portfolio:cms:${kind}`);
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as { data: string; updated_at: string };
+    } catch {
+      return null;
+    }
+  }
+
   if (USE_REDIS) {
     const raw = await redisCommand<string>(["GET", `portfolio:cms:${kind}`]);
     if (!raw) return null;
@@ -228,6 +255,12 @@ export async function setCmsContent(
        ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = EXCLUDED.updated_at`,
       [kind, dataJson, now]
     );
+    return now;
+  }
+
+  if (USE_VALKEY) {
+    const payload = JSON.stringify({ data: dataJson, updated_at: now });
+    await getValkeyClient().set(`portfolio:cms:${kind}`, payload);
     return now;
   }
 
