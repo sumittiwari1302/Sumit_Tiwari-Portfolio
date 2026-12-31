@@ -4,6 +4,12 @@ import { getDb } from "./db";
 
 export const SESSION_COOKIE_NAME = "cms_session";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
+const SESSION_SECRET =
+  process.env.CMS_SESSION_SECRET ||
+  crypto
+    .createHash("sha256")
+    .update(process.env.CMS_ADMIN_PASSWORD || "Sumit@1302-cms-session-key")
+    .digest("hex");
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MS = 1000 * 60 * 15; // 15 minutes
 
@@ -67,43 +73,44 @@ export function clearFailedAttempts(ip: string): void {
 }
 
 export function createSession(): { token: string; expiresAt: number } {
-  const db = getDb();
-  const token = crypto.randomBytes(32).toString("hex");
-  const tokenHash = hashToken(token);
-  const now = Date.now();
-  const expiresAt = now + SESSION_TTL_MS;
-
-  // Clean up expired sessions
-  db.prepare("DELETE FROM admin_sessions WHERE expires_at < ?").run(now);
-  db.prepare(
-    "INSERT INTO admin_sessions (token_hash, created_at, expires_at) VALUES (?, ?, ?)"
-  ).run(tokenHash, now, expiresAt);
-
-  return { token, expiresAt };
+  const expiresAt = Date.now() + SESSION_TTL_MS;
+  const nonce = crypto.randomBytes(16).toString("hex");
+  const payload = Buffer.from(JSON.stringify({ exp: expiresAt, nonce })).toString(
+    "base64url"
+  );
+  const sig = crypto
+    .createHmac("sha256", SESSION_SECRET)
+    .update(payload)
+    .digest("base64url");
+  return { token: `${payload}.${sig}`, expiresAt };
 }
 
 export function validateSessionToken(token: string | undefined): boolean {
   if (!token) return false;
-  const db = getDb();
-  const tokenHash = hashToken(token);
-  const now = Date.now();
-  const row = db
-    .prepare("SELECT expires_at FROM admin_sessions WHERE token_hash = ?")
-    .get(tokenHash) as { expires_at: number } | undefined;
+  const parts = token.split(".");
+  if (parts.length !== 2) return false;
+  const [payload, sig] = parts;
+  const expectedSig = crypto
+    .createHmac("sha256", SESSION_SECRET)
+    .update(payload)
+    .digest("base64url");
 
-  if (!row) return false;
-  if (row.expires_at < now) {
-    db.prepare("DELETE FROM admin_sessions WHERE token_hash = ?").run(tokenHash);
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expectedSig);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+
+  try {
+    const decoded = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8")
+    ) as { exp?: number };
+    return typeof decoded.exp === "number" && decoded.exp > Date.now();
+  } catch {
     return false;
   }
-  return true;
 }
 
-export function revokeSessionToken(token: string | undefined): void {
-  if (!token) return;
-  const db = getDb();
-  const tokenHash = hashToken(token);
-  db.prepare("DELETE FROM admin_sessions WHERE token_hash = ?").run(tokenHash);
+export function revokeSessionToken(_token: string | undefined): void {
+  // Stateless HMAC cookie is cleared on the client via Set-Cookie maxAge=0
 }
 
 export async function isAdminAuthenticated(): Promise<boolean> {
