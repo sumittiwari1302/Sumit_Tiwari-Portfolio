@@ -19,6 +19,12 @@ const REDIS_TOKEN =
   process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
 const USE_REDIS = !USE_POSTGRES && Boolean(REDIS_URL && REDIS_TOKEN);
 
+const GITHUB_TOKEN = process.env.GITHUB_TOKEN || "";
+const GITHUB_REPO =
+  process.env.GITHUB_REPO || "sumittiwari1302/Sumit_Tiwari-Portfolio";
+const GITHUB_BRANCH = process.env.GITHUB_BRANCH || "main";
+const USE_GITHUB = !USE_POSTGRES && !USE_REDIS && Boolean(GITHUB_TOKEN);
+
 let pgPool: Pool | null = null;
 let pgInitialized = false;
 let dbInstance: Database.Database | null = null;
@@ -128,6 +134,47 @@ export interface MediaRecord {
   created_at: string;
 }
 
+async function githubGetFile(
+  filePath: string
+): Promise<{ content: string; sha: string } | null> {
+  const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${filePath}?ref=${GITHUB_BRANCH}`;
+  const res = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${GITHUB_TOKEN}`,
+      Accept: "application/vnd.github+json",
+    },
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  const json = (await res.json()) as { content?: string; sha?: string };
+  if (!json.content || !json.sha) return null;
+  const decoded = Buffer.from(json.content, "base64").toString("utf8");
+  return { content: decoded, sha: json.sha };
+}
+
+async function githubPutFile(
+  filePath: string,
+  content: string,
+  message: string
+): Promise<void> {
+  const existing = await githubGetFile(filePath);
+  const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/${filePath}`;
+  await fetch(url, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${GITHUB_TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      message,
+      content: Buffer.from(content, "utf8").toString("base64"),
+      branch: GITHUB_BRANCH,
+      ...(existing ? { sha: existing.sha } : {}),
+    }),
+  });
+}
+
 export async function getCmsContent(
   kind: "draft" | "published"
 ): Promise<{ data: string; updated_at: string } | null> {
@@ -145,6 +192,16 @@ export async function getCmsContent(
     if (!raw) return null;
     try {
       return JSON.parse(raw) as { data: string; updated_at: string };
+    } catch {
+      return null;
+    }
+  }
+
+  if (USE_GITHUB) {
+    const file = await githubGetFile(`data/cms-${kind}.json`);
+    if (!file) return null;
+    try {
+      return JSON.parse(file.content) as { data: string; updated_at: string };
     } catch {
       return null;
     }
@@ -177,6 +234,16 @@ export async function setCmsContent(
   if (USE_REDIS) {
     const payload = JSON.stringify({ data: dataJson, updated_at: now });
     await redisCommand(["SET", `portfolio:cms:${kind}`, payload]);
+    return now;
+  }
+
+  if (USE_GITHUB) {
+    const payload = JSON.stringify({ data: dataJson, updated_at: now });
+    await githubPutFile(
+      `data/cms-${kind}.json`,
+      payload,
+      `chore(cms): update ${kind} content`
+    );
     return now;
   }
 
