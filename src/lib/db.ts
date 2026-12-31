@@ -8,6 +8,12 @@ const DATA_DIR =
     : path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "portfolio.db");
 
+const REDIS_URL =
+  process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "";
+const REDIS_TOKEN =
+  process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
+const USE_REDIS = Boolean(REDIS_URL && REDIS_TOKEN);
+
 let dbInstance: Database.Database | null = null;
 
 export function getDb(): Database.Database {
@@ -56,6 +62,21 @@ export function getDb(): Database.Database {
   return db;
 }
 
+async function redisCommand<T = unknown>(command: unknown[]): Promise<T | null> {
+  const res = await fetch(REDIS_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${REDIS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(command),
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  const json = (await res.json()) as { result?: T };
+  return json.result ?? null;
+}
+
 export interface MediaRecord {
   id: string;
   filename: string;
@@ -67,7 +88,19 @@ export interface MediaRecord {
   created_at: string;
 }
 
-export function getCmsContent(kind: "draft" | "published"): { data: string; updated_at: string } | null {
+export async function getCmsContent(
+  kind: "draft" | "published"
+): Promise<{ data: string; updated_at: string } | null> {
+  if (USE_REDIS) {
+    const raw = await redisCommand<string>(["GET", `portfolio:cms:${kind}`]);
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as { data: string; updated_at: string };
+    } catch {
+      return null;
+    }
+  }
+
   const db = getDb();
   const row = db
     .prepare("SELECT data, updated_at FROM cms_content WHERE id = ?")
@@ -75,9 +108,19 @@ export function getCmsContent(kind: "draft" | "published"): { data: string; upda
   return row ?? null;
 }
 
-export function setCmsContent(kind: "draft" | "published", dataJson: string): string {
-  const db = getDb();
+export async function setCmsContent(
+  kind: "draft" | "published",
+  dataJson: string
+): Promise<string> {
   const now = new Date().toISOString();
+
+  if (USE_REDIS) {
+    const payload = JSON.stringify({ data: dataJson, updated_at: now });
+    await redisCommand(["SET", `portfolio:cms:${kind}`, payload]);
+    return now;
+  }
+
+  const db = getDb();
   db.prepare(
     `INSERT INTO cms_content (id, data, updated_at)
      VALUES (?, ?, ?)
@@ -103,7 +146,9 @@ export function insertMediaFile(record: MediaRecord): void {
 
 export function getMediaFile(id: string): MediaRecord | null {
   const db = getDb();
-  const row = db.prepare("SELECT * FROM media_files WHERE id = ?").get(id) as MediaRecord | undefined;
+  const row = db.prepare("SELECT * FROM media_files WHERE id = ?").get(id) as
+    | MediaRecord
+    | undefined;
   return row ?? null;
 }
 

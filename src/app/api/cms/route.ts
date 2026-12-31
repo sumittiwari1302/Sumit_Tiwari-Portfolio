@@ -3,25 +3,25 @@ import { isAdminAuthenticated } from "@/lib/auth";
 import { getCmsContent, setCmsContent } from "@/lib/db";
 import { DEFAULT_ADMIN_DATA, mergeAdminData, type AdminData } from "@/lib/admin";
 
-function ensureSeeded() {
-  let published = getCmsContent("published");
-  let draft = getCmsContent("draft");
+async function ensureSeeded() {
+  let published = await getCmsContent("published");
+  let draft = await getCmsContent("draft");
   const defaultJson = JSON.stringify(DEFAULT_ADMIN_DATA);
 
   if (!published) {
-    setCmsContent("published", defaultJson);
-    published = getCmsContent("published");
+    await setCmsContent("published", defaultJson);
+    published = await getCmsContent("published");
   }
   if (!draft) {
-    setCmsContent("draft", published ? published.data : defaultJson);
-    draft = getCmsContent("draft");
+    await setCmsContent("draft", published ? published.data : defaultJson);
+    draft = await getCmsContent("draft");
   }
   return { published: published!, draft: draft! };
 }
 
 export async function GET(req: NextRequest) {
   const mode = req.nextUrl.searchParams.get("mode") || "published";
-  const { published, draft } = ensureSeeded();
+  const { published, draft } = await ensureSeeded();
 
   if (mode === "draft" || mode === "preview") {
     const authed = await isAdminAuthenticated();
@@ -59,11 +59,11 @@ export async function PUT(req: NextRequest) {
   }
 
   const action = body.action || "save";
-  const { draft } = ensureSeeded();
+  const { draft } = await ensureSeeded();
 
   if (action === "reset") {
     const defaultJson = JSON.stringify(DEFAULT_ADMIN_DATA);
-    const updatedAt = setCmsContent("draft", defaultJson);
+    const updatedAt = await setCmsContent("draft", defaultJson);
     return NextResponse.json({
       ok: true,
       action: "reset",
@@ -78,8 +78,8 @@ export async function PUT(req: NextRequest) {
   const json = JSON.stringify(merged);
 
   if (action === "publish") {
-    setCmsContent("draft", json);
-    const updatedAt = setCmsContent("published", json);
+    await setCmsContent("draft", json);
+    const updatedAt = await setCmsContent("published", json);
     return NextResponse.json({
       ok: true,
       action: "publish",
@@ -88,7 +88,7 @@ export async function PUT(req: NextRequest) {
     });
   }
 
-  const updatedAt = setCmsContent("draft", json);
+  const updatedAt = await setCmsContent("draft", json);
   return NextResponse.json({
     ok: true,
     action: "save",
