@@ -1,6 +1,7 @@
 import Database from "better-sqlite3";
 import fs from "fs";
 import path from "path";
+import { Pool } from "pg";
 
 const DATA_DIR =
   process.env.VERCEL === "1"
@@ -8,13 +9,52 @@ const DATA_DIR =
     : path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "portfolio.db");
 
+const POSTGRES_URL =
+  process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
+const USE_POSTGRES = Boolean(POSTGRES_URL);
+
 const REDIS_URL =
   process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "";
 const REDIS_TOKEN =
   process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
-const USE_REDIS = Boolean(REDIS_URL && REDIS_TOKEN);
+const USE_REDIS = !USE_POSTGRES && Boolean(REDIS_URL && REDIS_TOKEN);
 
+let pgPool: Pool | null = null;
+let pgInitialized = false;
 let dbInstance: Database.Database | null = null;
+
+async function getPgPool(): Promise<Pool> {
+  if (!pgPool) {
+    pgPool = new Pool({
+      connectionString: POSTGRES_URL,
+      ssl:
+        process.env.NODE_ENV === "production"
+          ? { rejectUnauthorized: false }
+          : undefined,
+    });
+  }
+  if (!pgInitialized) {
+    await pgPool.query(`
+      CREATE TABLE IF NOT EXISTS cms_content (
+        id TEXT PRIMARY KEY,
+        data TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS media_files (
+        id TEXT PRIMARY KEY,
+        filename TEXT NOT NULL,
+        original_name TEXT NOT NULL,
+        mime_type TEXT NOT NULL,
+        size INTEGER NOT NULL,
+        url TEXT NOT NULL,
+        category TEXT NOT NULL DEFAULT 'general',
+        created_at TEXT NOT NULL
+      );
+    `);
+    pgInitialized = true;
+  }
+  return pgPool;
+}
 
 export function getDb(): Database.Database {
   if (dbInstance) return dbInstance;
@@ -91,6 +131,15 @@ export interface MediaRecord {
 export async function getCmsContent(
   kind: "draft" | "published"
 ): Promise<{ data: string; updated_at: string } | null> {
+  if (USE_POSTGRES) {
+    const pool = await getPgPool();
+    const res = await pool.query<{ data: string; updated_at: string }>(
+      "SELECT data, updated_at FROM cms_content WHERE id = $1",
+      [kind]
+    );
+    return res.rows[0] ?? null;
+  }
+
   if (USE_REDIS) {
     const raw = await redisCommand<string>(["GET", `portfolio:cms:${kind}`]);
     if (!raw) return null;
@@ -113,6 +162,17 @@ export async function setCmsContent(
   dataJson: string
 ): Promise<string> {
   const now = new Date().toISOString();
+
+  if (USE_POSTGRES) {
+    const pool = await getPgPool();
+    await pool.query(
+      `INSERT INTO cms_content (id, data, updated_at)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = EXCLUDED.updated_at`,
+      [kind, dataJson, now]
+    );
+    return now;
+  }
 
   if (USE_REDIS) {
     const payload = JSON.stringify({ data: dataJson, updated_at: now });
