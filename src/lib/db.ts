@@ -14,7 +14,13 @@ const POSTGRES_URL =
   process.env.DATABASE_URL || process.env.POSTGRES_URL || "";
 const USE_POSTGRES = Boolean(POSTGRES_URL);
 
-const VALKEY_URL = process.env.VALKEY_URL || process.env.REDIS_URL || "";
+const RAW_VALKEY_URL = process.env.VALKEY_URL || process.env.REDIS_URL || "";
+const VALKEY_URL =
+  RAW_VALKEY_URL &&
+  !RAW_VALKEY_URL.includes("...") &&
+  /^rediss?:\/\/.+/.test(RAW_VALKEY_URL)
+    ? RAW_VALKEY_URL
+    : "";
 const USE_VALKEY = !USE_POSTGRES && Boolean(VALKEY_URL);
 
 const REDIS_URL =
@@ -205,12 +211,12 @@ export async function getCmsContent(
   }
 
   if (USE_VALKEY) {
-    const raw = await getValkeyClient().get(`portfolio:cms:${kind}`);
-    if (!raw) return null;
     try {
+      const raw = await getValkeyClient().get(`portfolio:cms:${kind}`);
+      if (!raw) return null;
       return JSON.parse(raw) as { data: string; updated_at: string };
     } catch {
-      return null;
+      // Fall back to SQLite if Valkey is unreachable
     }
   }
 
@@ -259,9 +265,13 @@ export async function setCmsContent(
   }
 
   if (USE_VALKEY) {
-    const payload = JSON.stringify({ data: dataJson, updated_at: now });
-    await getValkeyClient().set(`portfolio:cms:${kind}`, payload);
-    return now;
+    try {
+      const payload = JSON.stringify({ data: dataJson, updated_at: now });
+      await getValkeyClient().set(`portfolio:cms:${kind}`, payload);
+      return now;
+    } catch {
+      // Fall back to SQLite if Valkey is unreachable
+    }
   }
 
   if (USE_REDIS) {
